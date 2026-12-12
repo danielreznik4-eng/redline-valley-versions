@@ -283,7 +283,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56.3</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.57</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -293,7 +293,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.56.3 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.57 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -430,7 +430,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
   <button class="tb foot" id="tSwap" data-key="x" aria-label="Swap gun">SWAP</button>
 </div>
 
-<div class="overlay hidden" id="bigmapWrap"><div class="frame"><canvas id="bigmap" width="1024" height="1024"></canvas><div class="cap"><span class="capD">Solstice Valley · 41 × 41 km · <b style="color:#3fae5a">G</b> gun shop · <b style="color:#ffcf3a">$</b> store to rob · <b style="color:#9fdcff">●</b> boats · <b style="color:#3fbf6a">⌂</b> home for sale · <b style="color:#ffcf3a">⌂</b> your home · <b style="color:#ff3a2a">R</b> Redline Tower · <b style="color:#ff8a2a">J</b> food and a job · <b style="color:#b77aff">♠</b> casino · <b style="color:#6cc4ff">★</b> clears your wanted level · point at a dot for its name · press N to close</span><span class="capT"><b style="color:#9fdcff">●</b> boats · <b style="color:#3fbf6a">⌂</b> for sale · <b style="color:#ffcf3a">⌂</b> yours · <b style="color:#ff8a2a">J</b> job · <b style="color:#6cc4ff">★</b> clears wanted · tap a dot for its name · MAP closes</span></div></div></div>
+<div class="overlay hidden" id="bigmapWrap"><div class="frame"><canvas id="bigmap" width="1024" height="1024"></canvas><div class="cap"><span class="capD">Solstice Valley · 41 × 41 km · <b style="color:#3fae5a">G</b> gun shop · <b style="color:#ffcf3a">$</b> store to rob · <b style="color:#9fdcff">●</b> boats · <b style="color:#3fbf6a">⌂</b> home for sale · <b style="color:#ffcf3a">⌂</b> your home · <b style="color:#ff3a2a">R</b> Redline Tower · <b style="color:#ff8a2a">J</b> food and a job · <b style="color:#b77aff">♠</b> casino · <b style="color:#6cc4ff">★</b> clears your wanted level · click a dot or any spot for the fastest road route there · click its pin to clear it · press N to close</span><span class="capT"><b style="color:#9fdcff">●</b> boats · <b style="color:#3fbf6a">⌂</b> for sale · <b style="color:#ffcf3a">⌂</b> yours · <b style="color:#ff8a2a">J</b> job · <b style="color:#6cc4ff">★</b> clears wanted · tap a dot or a spot for a route · tap its pin to clear · MAP closes</span></div></div></div>
 
 <div class="overlay hidden" id="setWrap">
   <div class="card wide">
@@ -1375,7 +1375,7 @@ const waterNormal = (() => {
 const MS = 2.5, LY = v => v * MS, LP = a => a.map(([x, z]) => [x * MS, z * MS]);
 // v0.22 loading: the build hands control back to the browser between steps, so the bar moves and the page never freezes
 let BOOTN = 0, BOOTL = ''; // v0.50
-const BOOTTIPS = ['Blue stars along the roads clear your wanted level: drive, walk or fly low through one', 'Press F and your car turns into a plane. V changes it: jet, bombers, airliner', 'Seven wanted stars. At six the army sends tanks, at seven it bombs you', 'Take a tank or a fighter jet from the military base', 'Earn money with jobs, races and loot. Buy homes, estates and guns',
+const BOOTTIPS = ['Open the map with N and click any place: the fastest way there is drawn on the map and on the road', 'Blue stars along the roads clear your wanted level: drive, walk or fly low through one', 'Press F and your car turns into a plane. V changes it: jet, bombers, airliner', 'Seven wanted stars. At six the army sends tanks, at seven it bombs you', 'Take a tank or a fighter jet from the military base', 'Earn money with jobs, races and loot. Buy homes, estates and guns',
   'Race five AI drivers on the circuit, a dirt rally in the hills, or your friends online', 'An island, a swamp with abandoned houses, a casino and a cinema are out there', 'Y teleports you around the valley and N opens the map', 'Follow the goal at the top of the screen: each one pays', 'Boats wait at the docks and the river runs to the sea', 'Almost there'];
 const BOOTP = async (pct, txt) => { const b = document.querySelector('#boot .ld i'); if (b) { b.style.animation = 'none'; b.style.width = Math.round(pct) + '%'; b.style.transition = 'width .25s'; } if (txt && $('bootTxt')) $('bootTxt').textContent = txt + ' ' + Math.round(pct) + '%'; const ch = txt && txt !== BOOTL; if (ch && $('bootTip')) { BOOTL = txt; $('bootTip').textContent = BOOTTIPS[BOOTN++ % BOOTTIPS.length]; } await new Promise(r => setTimeout(r, ch ? 30 : 0)); };
 await BOOTP(2, 'Shaping the hills…');
@@ -1438,6 +1438,7 @@ SUB.lift = (x, z) => { const d = SUB.dist(x, z); if (d >= 6.05) return 0; const 
 const inSub = (x, z, pad = 0) => { const dx = x - SUB.O[0], dz = z - SUB.O[1]; if (dx * dx + dz * dz > 302500) return false; const u = dx * SUB.U[0] + dz * SUB.U[1], v = dx * SUB.U[1] - dz * SUB.U[0]; return u > 9 - pad && u < 308 + pad && Math.abs(v) < 206 + pad; };
 // everything else: circles where no tree may grow, looked up through a coarse grid
 const NEW35 = { homes: [], lanes: [], courts: [], barns: [], cars: [], brk: [], beaches: [], sites: [], cells: new Map(), G: 128, built: false };
+const NAV = { G: null, R: null, dest: null, ids: null, m: 0, items: null, lab: null, labB: null, rib: null, beam: null, COL: '#f24fd0' }; // v0.57: see navBuild
 const CLR = { spots: null, geo: null, mat: null, beamG: null, beamM: null, hintT: -99, BACK: 120, GAP: 2500 }; // v0.56.2: see clrSpots
 const POSTS = { list: [] }; // v0.54: see postAdd
 NEW35.keep = (x, z, r) => { const G = NEW35.G; for (let a = Math.floor((x - r) / G); a <= Math.floor((x + r) / G); a++) for (let b = Math.floor((z - r) / G); b <= Math.floor((z + r) / G); b++) { const k = a + ',' + b; let l = NEW35.cells.get(k); if (!l) NEW35.cells.set(k, l = []); l.push(x, z, r); } };
@@ -8722,7 +8723,7 @@ function pollGamepad() {
     if (GP.foc) gpFocus(null);
     if (hit(9)) gpTap('escape');               // Menu button: pause
     if (hit(8)) gpTap('n');                    // View button: big map
-    if (padMapOpen()) { const ls = Math.hypot(ax, ay) > Math.hypot(rx, ry); mapPad(ls ? ax : rx, ls ? ay : ry); } // v0.36: with the map open a stick moves a cursor over it (v0.52: either stick; the left one stops steering meanwhile)
+    if (padMapOpen()) { const ls = Math.hypot(ax, ay) > Math.hypot(rx, ry); mapPad(ls ? ax : rx, ls ? ay : ry); if (hit(0)) { if (MAPH.src !== 3 || MAPH.x < 0) mapPad(0.21, 0); else navPick(); } } // v0.36: with the map open a stick moves a cursor over it (v0.52: either stick; the left one stops steering meanwhile)
     if (hit(3)) gpTap(player && player.fly && !player.fly.ground ? 'v' : 'e'); // Y: get out of / into the car (flying: change plane type)
     if (hit(5) && !(player && (player.fly || (player.spec.tank && !FOOT.on)))) gpTap('c'); // RB: camera (in a plane or a tank RB fires)
     MIL.padX = FOOT.on ? 0 : rx; MIL.padY = FOOT.on ? 0 : ry; if (hit(1) && player && player.fly && !FOOT.on) gpTap('l'); // right stick: tank turret · B in a plane: the big bomb
@@ -8730,7 +8731,7 @@ function pollGamepad() {
       const dz = v => Math.abs(v) > 0.15 ? v : 0;
       touch.jx = dz(ax); touch.jy = -dz(ay); GP.footStick = true;
       FOOT.camYaw -= dz(rx) * 0.045; FOOT.camPitch = clamp(FOOT.camPitch + dz(ry) * 0.03, -0.3, 1.1);
-      if (down[0]) want.add(' ');              // A: jump
+      if (down[0] && !padMapOpen()) want.add(' '); // A: jump (with the map open A picks a place)
       if (down[10]) want.add('shift');         // L3: run
       if (hit(2) || hit(7)) gpTap('f');        // X / RT: shoot
       if (hit(1)) gpTap('g');                  // B: gun out / away
@@ -8743,7 +8744,7 @@ function pollGamepad() {
       if (GP.footStick) { touch.jx = touch.jy = 0; GP.footStick = false; }
       if (hit(4)) gpTap(player && player.fly ? 'c' : 'r'); // LB: reset car to road (in a plane: camera)
       if (hit(2)) gpTap('f');                  // X: turn into a plane and back
-      if (hit(0) && player && player.fly) gpTap('v'); // v0.54.1 A in a plane: the next plane
+      if (hit(0) && player && player.fly && !padMapOpen()) gpTap('v'); // v0.54.1 A in a plane: the next plane
       if (hit(10) && !(player && player.fly)) gpTap('j'); // L3: start / join / leave the Dirt Rally (in a plane L3 is the boost)
       if (hit(11) && (Net.on || S.state === 'sandbox')) chatOpen(!CHAT.open); // R3: chat (the console's keyboard pops up)
       if (hit(12)) gpTap('y');                 // D-pad up: teleport
@@ -8979,7 +8980,7 @@ function showResults() {
   if (S.online && !Net.isHost) $('rEyebrow').textContent = 'Chequered flag · waiting for the host';
   $('results').classList.remove('hidden'); showHUD(false);
 }
-function toMenu() { campSavePos(); CAMP.on = false; campBeam(null); setTimeout(topBar, 0); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
+function toMenu() { navOff(); campSavePos(); CAMP.on = false; campBeam(null); setTimeout(topBar, 0); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
   S.state = 'menu'; S.mode = 'race'; walls.visible = true;
   for (const id of ['results', 'pause', 'bigmapWrap']) $(id).classList.add('hidden');
   showHUD(false); $('menu').classList.remove('hidden');
@@ -9140,11 +9141,12 @@ function drawMap() {
     const me = mapMe(); const span = MINI / WORLD * MAPPX; const [px, py] = w2m(me.x, me.z);
     mctx.save(); mctx.beginPath(); mctx.rect(0, 0, 340, 340); mctx.clip();
     mctx.drawImage(mapImg, px - span / 2, py - span / 2, span, span, 0, 0, 340, 340); mctx.restore();
+    navStroke(mctx, me.x, me.z, 340 / MINI, 170, -60, 400, 7); // v0.57
     for (const r of remotes.values()) { const x = 170 + (r.car.pos.x - me.x) / MINI * 340, y = 170 + (r.car.pos.y - me.z) / MINI * 340; if (x < 0 || y < 0 || x > 340 || y > 340) continue; mctx.beginPath(); mctx.arc(x, y, 8, 0, 7); mctx.fillStyle = hexCol(r.car.color); mctx.fill(); mctx.lineWidth = 3; mctx.strokeStyle = '#0b0c10'; mctx.stroke(); }
     shopIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340, ins = x > 14 && y > 14 && x < 326 && y < 326; return [clamp(x, 14, 326), clamp(y, 14, 326), ins ? 11 : 8]; });
     estIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340; return x > 10 && y > 10 && x < 330 && y < 330 ? [x, y, 10] : null; }, null); // v0.41
     restIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340; return x > 10 && y > 10 && x < 330 && y < 330 ? [x, y, 9] : null; }, null); // v0.43
-    clrMiniPins(mctx, me); campMiniPin(mctx, me); // v0.56.2, v0.56
+    clrMiniPins(mctx, me); campMiniPin(mctx, me); navMini(mctx, me); // v0.56.2, v0.56, v0.57
     if (me.foot) { const x = 170 + (player.pos.x - me.x) / MINI * 340, y = 170 + (player.pos.y - me.z) / MINI * 340; if (x > 6 && y > 6 && x < 334 && y < 334) { mctx.beginPath(); mctx.arc(x, y, 7, 0, 7); mctx.fillStyle = '#' + player.color.toString(16).padStart(6, '0'); mctx.fill(); mctx.lineWidth = 3; mctx.strokeStyle = '#0b0c10'; mctx.stroke(); } }
     drawArrow(mctx, 170, 170, me.h, 13);
     return;
@@ -9173,7 +9175,7 @@ const MAPH = { x: -1, y: -1, src: 0, dirty: 0, w: new Map() };
 function mapPoint(cx, cy, src) { const r = $('bigmap').getBoundingClientRect(); if (!r.width) return; const x = (cx - r.left) / r.width * 1024, y = (cy - r.top) / r.height * 1024;
   if (x < 0 || y < 0 || x > 1024 || y > 1024) { if (MAPH.src === src && MAPH.x >= 0) { MAPH.x = -1; MAPH.dirty = 1; } return; } MAPH.x = x; MAPH.y = y; MAPH.src = src; MAPH.dirty = 1; }
 addEventListener('mousemove', e => { if (!document.pointerLockElement && !$('bigmapWrap').classList.contains('hidden')) mapPoint(e.clientX, e.clientY, 1); });
-addEventListener('pointerdown', e => { if (!$('bigmapWrap').classList.contains('hidden')) mapPoint(e.clientX, e.clientY, e.pointerType === 'mouse' ? 1 : 2); }, true); // a tap on a phone (the game's touch buttons use pointer events too)
+addEventListener('pointerdown', e => { if (!$('bigmapWrap').classList.contains('hidden')) { const src = e.pointerType === 'mouse' ? 1 : 2; mapPoint(e.clientX, e.clientY, src); if (navHit(e, src)) navPick(); } }, true); // a tap on a phone (the game's touch buttons use pointer events too)
 function mapMe() { if (FOOT.on) { const i = FOOT.inside; return { x: i ? i[0] : FOOT.x, z: i ? i[1] : FOOT.z, h: FOOT.h, foot: 1 }; } return { x: player.pos.x, z: player.pos.y, h: player.h, foot: 0 }; } // where "you" are on the maps: the walker when on foot, otherwise the car
 function mapPad(rx, ry) { const now = performance.now(), dt = Math.min(0.05, (now - (MAPH.t || now)) / 1000); MAPH.t = now; if (Math.abs(rx) < 0.2 && Math.abs(ry) < 0.2) return;
   if (MAPH.src !== 3 || MAPH.x < 0) { const me = mapMe(); MAPH.x = (me.x + WORLD / 2) / WORLD * 1024; MAPH.y = (me.z + WORLD / 2) / WORLD * 1024; MAPH.src = 3; }
@@ -9183,6 +9185,7 @@ function drawBigMap() {
   const F1 = '600 22px "Chakra Petch", sans-serif', F2 = '600 20px "Chakra Petch", sans-serif';
   const tw = (s, f) => { const k = f + s; let w = MAPH.w.get(k); if (w === undefined) { bctx.font = f; w = bctx.measureText(s).width; if (document.fonts && document.fonts.status === 'loaded') MAPH.w.set(k, w); } return w; };
   if (TUN.ok) { const P = TUN.path; bctx.save(); bctx.setLineDash([10, 7]); bctx.lineWidth = 4; bctx.strokeStyle = '#ff9a3c'; bctx.beginPath(); for (let i = 0; i < P.n; i += 8) { const [x, y] = w2m(P.x[i], P.z[i]); if (i) bctx.lineTo(x, y); else bctx.moveTo(x, y); } bctx.stroke(); bctx.restore(); }
+  navStroke(bctx, -WORLD / 2, -WORLD / 2, 1024 / WORLD, 0, -60, 1084, 5); // v0.57
   // everything with a name: the dot is always drawn, the name only where there is room for it
   const items = [];
   for (const t of TELEPORTS) { if (t.nomap) continue; const [x, y] = w2m(t.x, t.z); bctx.beginPath(); bctx.arc(x, y, 6, 0, 7); bctx.fillStyle = '#ffc15e'; bctx.fill();
@@ -9191,12 +9194,12 @@ function drawBigMap() {
   for (const D of BOATS.docks) if (D.nt) { const [x, y] = w2m(D.x, D.z); bctx.beginPath(); bctx.arc(x, y, 5, 0, 7); bctx.fillStyle = '#9fdcff'; bctx.fill(); bctx.lineWidth = 1.5; bctx.strokeStyle = '#0b0c10'; bctx.stroke(); items.push({ x, y, n: D.name + ' · boats', p: 1, c: '#d6f0ff', f: F2, r: 5, q: 1 }); } // q: a small dot, its name shows when you point at it
   for (const [f, p] of [[0.2, 3], [0.76, 0.5]]) { const i = Math.round(RIVER.n * f), [x, y] = w2m(RIVER.x[i], RIVER.z[i]); items.push({ x, y, n: 'Redline River', p, c: '#bfe6ff', f: F2, r: 2 }); }
   for (const T of TRAPS) { const [x, y] = w2m(T.x, T.z); bctx.fillStyle = '#ff8a3d'; bctx.fillRect(x - 6, y - 6, 12, 12); bctx.lineWidth = 3; bctx.strokeStyle = '#0b0c10'; bctx.strokeRect(x - 6, y - 6, 12, 12); }
-  for (const r of remotes.values()) { const [x, y] = w2m(r.car.pos.x, r.car.pos.y); bctx.beginPath(); bctx.arc(x, y, 8, 0, 7); bctx.fillStyle = hexCol(r.car.color); bctx.fill(); bctx.lineWidth = 3; bctx.strokeStyle = '#0b0c10'; bctx.stroke(); items.push({ x, y, n: r.car.name, p: 9, c: '#f4f0e8', f: F1, r: 8 }); }
+  for (const r of remotes.values()) { const [x, y] = w2m(r.car.pos.x, r.car.pos.y); bctx.beginPath(); bctx.arc(x, y, 8, 0, 7); bctx.fillStyle = hexCol(r.car.color); bctx.fill(); bctx.lineWidth = 3; bctx.strokeStyle = '#0b0c10'; bctx.stroke(); items.push({ x, y, n: r.car.name, p: 9, c: '#f4f0e8', f: F1, r: 8, ref: r.car }); }
   shopIcons(bctx, s => { const [x, y] = w2m(s.x, s.z); return [x, y, 13]; }, false);
   estIcons(bctx, s => { const [x, y] = w2m(s.x, s.z); return [x, y, 12]; }, items); // v0.41
   restIcons(bctx, s => { const [x, y] = w2m(s.x, s.z); return [x, y, 11]; }, items); // v0.43
   if (typeof LIFE !== 'undefined') for (const s of LIFE.shops) { const [x, y] = w2m(s.x, s.z), gun = s.kind === 'gun', sp = s.kind === 'meat' || s.kind === 'pawn'; items.push({ x, y, n: s.name, p: gun ? 1 : 0, c: s.kind === 'meat' ? '#ffc2b8' : gun || sp ? '#b8ffc6' : '#fff1b8', f: F2, r: 13 }); }
-  clrBigPins(bctx, w2m, items); campBigPin(bctx, w2m, items); // v0.56.2, v0.56
+  clrBigPins(bctx, w2m, items); campBigPin(bctx, w2m, items); NAV.items = items; // v0.56.2, v0.56, v0.57
   const placed = items.filter(it => !it.q).map(it => [it.x - it.r - 1, it.y - it.r - 1, it.r * 2 + 2, it.r * 2 + 2]); // no name may cover a dot either (the small boat dots give way to a name)
   const busy = a => { if (a[0] < 2 || a[1] < 2 || a[0] + a[2] > 1022 || a[1] + a[3] > 1022) return true; for (const b of placed) if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) return true; return false; };
   const text = (it, lx, ly) => { bctx.font = it.f; bctx.textAlign = 'start'; bctx.textBaseline = 'alphabetic'; bctx.lineWidth = 5; bctx.strokeStyle = 'rgba(0,0,0,.6)'; bctx.strokeText(it.n, lx, ly); bctx.fillStyle = it.c; bctx.fillText(it.n, lx, ly); };
@@ -9206,6 +9209,7 @@ function drawBigMap() {
   const me = mapMe();
   for (const c of cars) { const [x, y] = w2m(c.pos.x, c.pos.y); if (c.isPlayer && !me.foot) drawArrow(bctx, x, y, c.h, 16); else { bctx.beginPath(); bctx.arc(x, y, 6, 0, 7); bctx.fillStyle = '#' + c.color.toString(16).padStart(6, '0'); bctx.fill(); if (c.isPlayer) { bctx.lineWidth = 2; bctx.strokeStyle = '#0b0c10'; bctx.stroke(); } } }
   if (me.foot) { const [x, y] = w2m(me.x, me.z); drawArrow(bctx, x, y, me.h, 16); } // on foot the arrow is you, and your parked car is a dot
+  navBigPin(bctx); // v0.57
   // the dot under the pointer (and any dots stacked right beside it) gets its name in a box, whether or not there was room for it above
   if (MAPH.x >= 0) { const mx = MAPH.x, my = MAPH.y; let best = null, bd = 30 * 30; for (const it of items) { const d = (it.x - mx) ** 2 + (it.y - my) ** 2; if (d < bd) { bd = d; best = it; } }
     if (MAPH.src === 3) { bctx.lineWidth = 2; bctx.strokeStyle = '#fff'; bctx.beginPath(); bctx.moveTo(mx - 14, my); bctx.lineTo(mx - 4, my); bctx.moveTo(mx + 4, my); bctx.lineTo(mx + 14, my); bctx.moveTo(mx, my - 14); bctx.lineTo(mx, my - 4); bctx.moveTo(mx, my + 4); bctx.lineTo(mx, my + 14); bctx.stroke(); }
@@ -11442,6 +11446,137 @@ function updateClr(dt) {
       if (S.wanted > 0) { S.wanted = 0; S.wantedT = 0; s.t = now + CLR.BACK; clrDrop(s); MAPH.dirty = 1; showMsg('Wanted level cleared · this star is back in 2 minutes'); beep(880, 0.12, 0.12); setTimeout(() => beep(1320, 0.2, 0.12), 110); }
       else if (now - CLR.hintT > 25) { CLR.hintT = now; showMsg('Blue stars clear your wanted level when the police are after you'); } } }
 }
+/* ================= v0.57 Routes: press a place on the big map and the game finds the fastest way there along the roads ================= */
+// The road network as a graph: a node about every 28 m along every road, joined along the road and wherever two roads meet.
+// paths: [{ a: [x, z, y, x, z, y, ...], closed, v (m/s you can hold on it) }], cut(x, z): true where a road cannot be driven through.
+function navBuild(paths, cut) {
+  const X = [], Z = [], Y = [], PA = [], H = [], ET = [], EW = [], EL = [], EN = [];
+  const edge = (a, b, v) => { const l = Math.hypot(X[a] - X[b], Z[a] - Z[b]); if (cut && cut((X[a] + X[b]) / 2, (Z[a] + Z[b]) / 2)) return; for (const [p, q] of [[a, b], [b, a]]) { ET.push(q); EW.push(l / v); EL.push(l); EN.push(H[p]); H[p] = ET.length - 1; } };
+  paths.forEach((P, pi) => { const n = P.a.length / 3, b = X.length; for (let i = 0; i < n; i++) { X.push(P.a[i * 3]); Z.push(P.a[i * 3 + 1]); Y.push(P.a[i * 3 + 2]); PA.push(pi); H.push(-1); if (i) edge(b + i - 1, b + i, P.v); } if (P.closed && n > 2) edge(b + n - 1, b, P.v); });
+  const n = X.length, C = 48, grid = new Map(), key = (x, z) => (Math.floor(x / C) + 2048) * 4096 + Math.floor(z / C) + 2048;
+  for (let i = 0; i < n; i++) { const k = key(X[i], Z[i]); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(i); }
+  // where two roads meet: each node is tied to the nearest node of every other road that is within reach and at the same height
+  const done = new Set(), best = new Map();
+  for (let i = 0; i < n; i++) { best.clear(); const cx = Math.floor(X[i] / C), cz = Math.floor(Z[i] / C);
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const l = grid.get((cx + a + 2048) * 4096 + cz + c + 2048); if (!l) continue; for (const j of l) { if (PA[j] === PA[i] || Math.abs(Y[j] - Y[i]) > 7) continue; const d = (X[j] - X[i]) ** 2 + (Z[j] - Z[i]) ** 2; if (d > 26 * 26) continue; const q = best.get(PA[j]); if (!q || d < q[1]) best.set(PA[j], [j, d]); } }
+    for (const [j] of best.values()) { const k = Math.min(i, j) * n + Math.max(i, j); if (done.has(k)) continue; done.add(k); edge(i, j, 11); } }
+  // a road that stops a little short of the others (a pit lane, a yard) is tied, slowly, to the nearest road within 400 m
+  const par = new Int32Array(n).map((_, i) => i), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  for (let pass = 0; pass < 4; pass++) { for (let i = 0; i < n; i++) for (let e = H[i]; e >= 0; e = EN[e]) { const a = find(i), b = find(ET[e]); if (a !== b) par[a] = b; }
+    const cnt = new Map(); for (let i = 0; i < n; i++) { const r = find(i); cnt.set(r, (cnt.get(r) || 0) + 1); } if (cnt.size < 2) break; let main = -1, mc = 0; for (const [r, c] of cnt) if (c > mc) { mc = c; main = r; }
+    const tie = new Map(), K = Math.ceil(400 / C);
+    for (let i = 0; i < n; i++) { const r = find(i); if (r === main) continue; const cx = Math.floor(X[i] / C), cz = Math.floor(Z[i] / C); for (let a = -K; a <= K; a++) for (let c = -K; c <= K; c++) { const l = grid.get((cx + a + 2048) * 4096 + cz + c + 2048); if (!l) continue; for (const j of l) { if (find(j) === r || Math.abs(Y[j] - Y[i]) > 12) continue; const d = (X[j] - X[i]) ** 2 + (Z[j] - Z[i]) ** 2; if (d > 400 * 400) continue; const q = tie.get(r); if (!q || d < q[2]) tie.set(r, [i, j, d]); } } }
+    if (!tie.size) break; const m = ET.length; for (const [i, j] of tie.values()) edge(i, j, 8); if (ET.length === m) break; }
+  return { n, X: Float32Array.from(X), Z: Float32Array.from(Z), Y: Float32Array.from(Y), PA, H: Int32Array.from(H), ET: Int32Array.from(ET), EW: Float32Array.from(EW), EL: Float32Array.from(EL), EN: Int32Array.from(EN), C, grid, key };
+}
+// the nodes within r of a spot (nearest first is not promised); when there are none, the single nearest node on the whole map
+function navNear(G, x, z, r) {
+  const out = [], C = G.C, k = Math.ceil(r / C), cx = Math.floor(x / C), cz = Math.floor(z / C);
+  for (let a = -k; a <= k; a++) for (let c = -k; c <= k; c++) { const l = G.grid.get((cx + a + 2048) * 4096 + cz + c + 2048); if (l) for (const j of l) if ((G.X[j] - x) ** 2 + (G.Z[j] - z) ** 2 <= r * r) out.push(j); }
+  if (!out.length) { let b = -1, bd = 1e30; for (let j = 0; j < G.n; j++) { const d = (G.X[j] - x) ** 2 + (G.Z[j] - z) ** 2; if (d < bd) { bd = d; b = j; } } if (b >= 0) out.push(b); }
+  return out;
+}
+// From the place you want to reach, the time to it from every node (D, seconds), the metres of that way (M) and the next node on it (NX).
+// It is worked out once per destination; after that the way from wherever you are is just a walk along NX.
+function navSolve(G, x, z) {
+  const n = G.n, D = new Float64Array(n).fill(1e30), M = new Float32Array(n), NX = new Int32Array(n).fill(-1), OFF = 11;
+  let near = navNear(G, x, z, 60); { let md = 1e30; for (const j of near) md = Math.min(md, Math.hypot(G.X[j] - x, G.Z[j] - z)); near = navNear(G, x, z, Math.max(110, md + 60)); }
+  const hk = [], hv = []; // a small binary heap of [time, node]
+  const push = (k, v) => { let i = hk.length; hk.push(k); hv.push(v); while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
+  const pop = () => { const v = hv[0], k = hk.pop(), w = hv.pop(), m = hk.length; if (m) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= m) break; if (c + 1 < m && hk[c + 1] < hk[c]) c++; if (hk[c] >= k) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = k; hv[i] = w; } return v; };
+  for (const j of near) { const d = Math.hypot(G.X[j] - x, G.Z[j] - z); D[j] = d / OFF; M[j] = d; push(D[j], j); }
+  const fin = new Uint8Array(n);
+  while (hk.length) { const k = hk[0], u = pop(); if (fin[u] || k > D[u]) continue; fin[u] = 1; for (let e = G.H[u]; e >= 0; e = G.EN[e]) { const v = G.ET[e], d = k + G.EW[e]; if (d < D[v]) { D[v] = d; M[v] = M[u] + G.EL[e]; NX[v] = u; push(d, v); } } }
+  return { x, z, D, M, NX };
+}
+// the way from a spot to the place: the nodes in order, and how far it is in metres. Null when no road leads there.
+function navTrace(G, R, x, z) {
+  let c = navNear(G, x, z, 120); { let md = 1e30; for (const j of c) md = Math.min(md, Math.hypot(G.X[j] - x, G.Z[j] - z)); if (md > 30) c = navNear(G, x, z, Math.min(md * 2.2 + 120, 2500)); }
+  let s = -1, bc = 1e29; for (const j of c) { const t = Math.hypot(G.X[j] - x, G.Z[j] - z) / 11 + R.D[j]; if (t < bc) { bc = t; s = j; } }
+  if (s < 0) return null;
+  const ids = []; for (let u = s, g = 0; u >= 0 && g < G.n; u = R.NX[u], g++) ids.push(u);
+  // you are usually already past the first node or two: start the line at the first one that is really ahead of you
+  while (ids.length > 1) { const a = ids[0], b = ids[1], ab = Math.hypot(G.X[a] - G.X[b], G.Z[a] - G.Z[b]); if (Math.hypot(G.X[b] - x, G.Z[b] - z) < ab + 4) ids.shift(); else break; }
+  const f = ids[0]; return { ids, m: Math.hypot(G.X[f] - x, G.Z[f] - z) + R.M[f], sec: Math.hypot(G.X[f] - x, G.Z[f] - z) / 11 + R.D[f] };
+}
+// every road you can drive as a line of points about 28 m apart, with the speed you can hold on it (the fastest way is by time, not by metres)
+function navPaths() {
+  const out = [], add = (P, v, closed) => { const n = P.N, st = Math.max(1, Math.round(28 / (P.len / n))), a = []; for (let i = 0; i < n; i += st) { const p = P.pts[i]; a.push(p.x, p.z, p.y); } if (!closed && (n - 1) % st) { const p = P.pts[n - 1]; a.push(p.x, p.z, p.y); } out.push({ a, closed, v }); };
+  for (const r of mainRoads) add(r, r === highway ? 38 : r.runway || r === connector ? 34 : r.ring ? 31 : 27, !!r.closed);
+  add(circuit, 24, true);
+  if (ISL.ok) { add(ISL.hwy, 36, !!ISL.hwy.closed); for (const r of ISL.roads) add(r, 22, !!r.closed); add(ISL.track, 22, !!ISL.track.closed);
+    const B = ISL.br.P, a = []; for (let i = 0; i < B.n; i += 3) a.push(B.x[i], B.z[i], B.y[i]); if ((B.n - 1) % 3) a.push(B.x[B.n - 1], B.z[B.n - 1], B.y[B.n - 1]); out.push({ a, closed: false, v: 36 }); }
+  for (const [u0, v0, u1, v1] of SUB.seg) { const A = SUB.w(u0, v0), B = SUB.w(u1, v1), n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 28)), a = []; for (let k = 0; k <= n; k++) { const x = A[0] + (B[0] - A[0]) * k / n, z = A[1] + (B[1] - A[1]) * k / n; a.push(x, z, groundAt(x, z)); } out.push({ a, closed: false, v: 14 }); }
+  return out;
+}
+// the big ramp fills the giant runway from fence to fence: no route goes through it
+function navCut(x, z) { if (RUNWAY.y0 === undefined) return false; const u = (x - RUNWAY.ox) * RUNWAY.tx + (z - RUNWAY.oz) * RUNWAY.tz, w = (x - RUNWAY.ox) * RUNWAY.nx + (z - RUNWAY.oz) * RUNWAY.nz; return u > -25 && u < RUNWAY.L + 25 && Math.abs(w) < RUNWAY.W + 5; }
+function navGraph() { return NAV.G || (NAV.G = navBuild(navPaths(), navCut)); }
+function navKm(m) { return m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 9950 ? 1 : 0) + ' km'; }
+function navSet(x, z, name, ref) { const G = navGraph(); NAV.dest = { x, z, n: name, ref: ref || null }; NAV.R = navSolve(G, x, z); NAV.lab = null; navRoute(); MAPH.dirty = 1; }
+function navOff() { NAV.dest = NAV.R = NAV.ids = NAV.lab = null; NAV.m = 0; if (NAV.rib) NAV.rib.visible = false; if (NAV.beam) NAV.beam.visible = false; MAPH.dirty = 1; }
+// the way from where you are now (run a few times a second: it is only a walk along the answer navSolve already has)
+function navRoute() { const D = NAV.dest; if (!D) return; const me = mapMe(), T = navTrace(NAV.G, NAV.R, me.x, me.z), st = Math.hypot(D.x - me.x, D.z - me.z);
+  const road = T && !(st < 250 && st / 11 <= T.sec); // right by the place and off the road, the straight line is the way
+  NAV.ids = road ? T.ids : []; NAV.m = road ? T.m : st; NAV.tn = performance.now() + 400; }
+// a press on the big map: the icon under the pointer (the one with the white ring), or the bare spot. A press on the pin of the route you have clears it.
+function navPick() {
+  if (MAPH.x < 0 || S.mode !== 'sandbox' || !player) return; const mx = MAPH.x, my = MAPH.y, D = NAV.dest, W = WORLD / 1024;
+  if (D && ((D.x + WORLD / 2) / W - mx) ** 2 + ((D.z + WORLD / 2) / W - my) ** 2 < 16 * 16) { navOff(); showMsg('Route cleared'); beep(440, 0.1, 0.1); return; }
+  let best = null, bd = 30 * 30; for (const it of NAV.items || []) { const d = (it.x - mx) ** 2 + (it.y - my) ** 2; if (d < bd) { bd = d; best = it; } }
+  navSet((best ? best.x : mx) * W - WORLD / 2, (best ? best.y : my) * W - WORLD / 2, best ? String(best.n).split(' · ')[0] : 'Map pin', best && best.ref);
+  showMsg('Route to ' + NAV.dest.n + ' · ' + navKm(NAV.m)); beep(660, 0.08, 0.1); setTimeout(() => beep(990, 0.12, 0.1), 90);
+}
+function navHit(e, src) { return e.button === 0 && MAPH.x >= 0 && MAPH.src === src && !(e.target && e.target.closest && e.target.closest('#touch, button, input, a')); }
+function navIn(cx, cy) { const r = $('bigmap').getBoundingClientRect(); return r.width > 0 && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; }
+addEventListener('mousedown', e => { if (e.button === 0 && !$('bigmapWrap').classList.contains('hidden') && navIn(e.clientX, e.clientY)) e.stopPropagation(); }, true); // a click on the map is for the map: no shot, no gun, no camera grab
+// the route as a line on a map. x on the canvas = c + (world x - ox) * k; only the part inside lo..hi is drawn.
+function navStroke(g, ox, oz, k, c, lo, hi, w) {
+  const D = NAV.dest, ids = NAV.ids; if (!D || !ids) return; const G = NAV.G, me = mapMe(); let px = c + (me.x - ox) * k, py = c + (me.z - oz) * k, pin = px > lo && px < hi && py > lo && py < hi, open = false;
+  g.beginPath();
+  for (let q = 0; q < ids.length; q++) { const i = ids[q], x = c + (G.X[i] - ox) * k, y = c + (G.Z[i] - oz) * k, inn = x > lo && x < hi && y > lo && y < hi; if (inn || pin) { if (!open) { g.moveTo(px, py); open = true; } g.lineTo(x, y); } else open = false; px = x; py = y; pin = inn; }
+  g.lineJoin = g.lineCap = 'round'; g.lineWidth = w + 4; g.strokeStyle = 'rgba(11,12,16,.85)'; g.stroke(); g.lineWidth = w; g.strokeStyle = NAV.COL; g.stroke();
+  const dx = c + (D.x - ox) * k, dy = c + (D.z - oz) * k; g.beginPath(); g.moveTo(px, py); g.lineTo(dx, dy); g.setLineDash([w * 1.6, w * 1.8]); g.lineWidth = w * 0.8; g.strokeStyle = NAV.COL; g.stroke(); g.setLineDash([]); // the last stretch off the road
+}
+function navPin(g, x, y, r) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - r * 0.8, y - r * 1.5); g.arc(x, y - r * 2, r, Math.PI * 0.85, Math.PI * 2.15); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0b0c10'; g.stroke(); g.fillStyle = NAV.COL; g.fill(); g.beginPath(); g.arc(x, y - r * 2, r * 0.38, 0, 7); g.fillStyle = '#fff'; g.fill(); }
+function navPill(g, t, cx, y, f, maxW) { // how far and where to, on a dark pill
+  let L = NAV.lab; if (!L || L.t !== t || L.f !== f) { g.font = f; let s = t; while (s.length > 10 && g.measureText(s).width > maxW) s = s.slice(0, -2); if (s !== t) s = s.trimEnd() + '…'; L = NAV.lab = { t, f, s, w: g.measureText(s).width }; }
+  const h = parseInt(f.split(' ')[1]) + 10; g.fillStyle = 'rgba(11,12,16,.82)'; g.beginPath(); if (g.roundRect) g.roundRect(cx - L.w / 2 - 10, y - h / 2, L.w + 20, h, 8); else g.rect(cx - L.w / 2 - 10, y - h / 2, L.w + 20, h); g.fill();
+  g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd9f6'; g.fillText(L.s, cx, y + 1); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }
+function navMini(g, me) { const D = NAV.dest; if (!D) return; const x = 170 + (D.x - me.x) / MINI * 340, y = 170 + (D.z - me.z) / MINI * 340, out = x < 14 || y < 30 || x > 326 || y > 326;
+  navPin(g, clamp(x, 14, 326), clamp(y, 30, 326), out ? 7 : 9); navPill(g, navKm(NAV.m) + ' · ' + D.n, 170, 320, '700 24px "Chakra Petch", sans-serif', 300); }
+function navBigPin(g) { const D = NAV.dest; if (!D) return; const W = WORLD / 1024; navPin(g, (D.x + WORLD / 2) / W, (D.z + WORLD / 2) / W, 11); const L = NAV.lab; NAV.lab = NAV.labB; navPill(g, 'Route to ' + D.n + ' · ' + navKm(NAV.m) + ' · press the pin to clear it', 512, 24, '600 22px "Chakra Petch", sans-serif', 900); NAV.labB = NAV.lab; NAV.lab = L; }
+// on the road itself: arrows on the tarmac for the next 280 m, and a tall light over the place
+function navRibbon(me) {
+  const N = 57, G = NAV.G, ids = NAV.ids, D = NAV.dest;
+  if (!NAV.rib) { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#fff'; c.lineWidth = 13; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(13, 38); c.lineTo(32, 84); c.lineTo(51, 38); c.stroke();
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const geo = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 4), 2)); geo.setIndex(idx);
+    NAV.rib = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, color: 0xff5fe0, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, toneMapped: false }));
+    NAV.rib.frustumCulled = false; NAV.rib.renderOrder = 5; NAV.rib.userData.nw = 1; scene.add(NAV.rib); NAV.sx = new Float32Array(N); NAV.sz = new Float32Array(N); NAV.sy = new Float32Array(N); }
+  // samples every 5 m, counted from the place back to you, so they stay put on the road while you drive (heights asked at the road's own level, or a bridge deck would not count as ground)
+  const f = ids.length ? ids[0] : -1, tot = f >= 0 ? Math.hypot(G.X[f] - me.x, G.Z[f] - me.z) + NAV.R.M[f] : Math.hypot(D.x - me.x, D.z - me.z), sx = NAV.sx, sz = NAV.sz, sy = NAV.sy;
+  let n = 0, ax = me.x, az = me.z, ay = FOOT.on ? FOOT.y : player.y, need = tot - Math.floor((tot - 8) / 5) * 5; const r0 = tot - need;
+  for (let q = 0; q <= ids.length && n < N; q++) { const bx = q < ids.length ? G.X[ids[q]] : D.x, bz = q < ids.length ? G.Z[ids[q]] : D.z, by = q < ids.length ? G.Y[ids[q]] : ay, L = Math.hypot(bx - ax, bz - az); if (L > 0.01) { while (need <= L && n < N) { sx[n] = ax + (bx - ax) * need / L; sz[n] = az + (bz - az) * need / L; sy[n] = ay + (by - ay) * need / L; n++; need += 5; } need -= L; } ax = bx; az = bz; ay = by; }
+  const pos = NAV.rib.geometry.attributes.position, uv = NAV.rib.geometry.attributes.uv;
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let tx = sx[b] - sx[a], tz = sz[b] - sz[a]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; const y = skyGround(sx[i], sz[i], sy[i] + 3) + 0.16, v = (r0 - i * 5) / 10;
+    pos.setXYZ(i * 2, sx[i] - tz * 1.05, y, sz[i] + tx * 1.05); pos.setXYZ(i * 2 + 1, sx[i] + tz * 1.05, y, sz[i] - tx * 1.05); uv.setXY(i * 2, 0, v); uv.setXY(i * 2 + 1, 1, v); }
+  pos.needsUpdate = uv.needsUpdate = true; NAV.rib.geometry.setDrawRange(0, Math.max(0, n - 1) * 6); NAV.rib.visible = n > 1;
+}
+function updateNav(dt) {
+  const D = NAV.dest; if (!D || S.mode !== 'sandbox' || !player) { if (D) navOff(); return; }
+  const me = mapMe(), now = performance.now();
+  if (D.ref && now > (NAV.tf || 0)) { NAV.tf = now + 2000; const c = D.ref; let on = false; for (const r of remotes.values()) if (r.car === c) on = true; // a route to another player follows them
+    if (!on) D.ref = null; else if (Math.hypot(c.pos.x - D.x, c.pos.y - D.z) > 60) { D.x = c.pos.x; D.z = c.pos.y; NAV.R = navSolve(NAV.G, D.x, D.z); navRoute(); MAPH.dirty = 1; } }
+  if (Math.hypot(D.x - me.x, D.z - me.z) < 30) { const n = D.n; navOff(); showMsg('You have arrived · ' + n); beep(990, 0.1, 0.12); setTimeout(() => beep(1320, 0.22, 0.12), 120); return; }
+  if (now > (NAV.tn || 0)) navRoute();
+  const show = !player.fly && !player.spec.boat && !(FOOT.on && FOOT.inside);
+  if (show && now > (NAV.tr || 0)) { NAV.tr = now + 110; navRibbon(me); } else if (!show && NAV.rib) NAV.rib.visible = false;
+  if (NAV.rib && NAV.rib.visible) NAV.rib.material.map.offset.y += dt * 0.5; // the arrows drift towards the place
+  if (!NAV.beam) { NAV.beam = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 500, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xff4fd8, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); NAV.beam.frustumCulled = false; NAV.beam.renderOrder = 6; NAV.beam.userData.nw = 1; scene.add(NAV.beam); }
+  const near = Math.hypot(D.x - me.x, D.z - me.z) < 3000 && !(FOOT.on && FOOT.inside); NAV.beam.visible = near; if (near) { if (NAV.bx !== D.x || NAV.bz !== D.z) { NAV.bx = D.x; NAV.bz = D.z; NAV.by = groundAt(D.x, D.z); } NAV.beam.position.set(D.x, NAV.by + 250, D.z); NAV.beam.material.opacity = 0.24 + Math.sin(now / 300) * 0.07; }
+}
 function clrStar(g, x, y, r, col) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.sin(a) * q, y - Math.cos(a) * q); } g.closePath(); g.lineWidth = 3; g.strokeStyle = '#0b0c10'; g.stroke(); g.fillStyle = col; g.fill(); }
 function clrMiniPins(g, me) { // the minimap: every star in range; while you are wanted the nearest one is held at the edge so you know which way to run
   if (!CLR.spots) return; let best = null, bd = 1e18; const at = s => [170 + (s.x - me.x) / MINI * 340, 170 + (s.z - me.z) / MINI * 340];
@@ -11638,7 +11773,7 @@ function updateArmy(dt, px, pz) {
   armyRun(dt, px, pz);
 }
 function clearLife() {
-  postsClear(); clrClear(); // v0.54, v0.56.2
+  postsClear(); clrClear(); navOff(); // v0.54, v0.56.2, v0.57
   armyClear(); // v0.47
   for (const c of LIFE.police) if (c.cop && c.cop.off) copOfficerIn(c);
   for (const L of LIFE.loose) dropRig(L.rig, L.st); LIFE.loose.length = 0; if (FOOT.ride) FOOT.ride = 0;
@@ -11894,7 +12029,7 @@ function frame() {
   TU.uTime.value += dt; clouds.material.uniforms.uTime.value = TU.uTime.value; clouds.position.copy(camera.position); sky.position.set(camera.position.x, 0, camera.position.z);
   if (live) { updateGuns(dt); updateCombat(dt); updateMovie(dt); } else { updateHealth(0); buzzAudio(0); }
   updateParts(dt);
-  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateAP(dt);
+  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); updateNav(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateAP(dt);
   updateGrass();
   if (gradePass) { const sp = player && live ? Math.abs(player.vF) : 0; gradePass.uniforms.uSpeed.value = lerp(gradePass.uniforms.uSpeed.value, clamp((sp - 15) / 60, 0, 1) ** 1.3 * (S.camMode >= 2 ? 0.65 : 1), Math.min(1, dt * 3)); /* v0.41: from about 35 mph */ gradePass.uniforms.uTime.value = S.time; }
   if (live && player) { speedTraps(); wrongWay(dt); }
@@ -12101,7 +12236,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56.3';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.57';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -13129,7 +13264,7 @@ $('start').disabled = false; buildMenu();
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
