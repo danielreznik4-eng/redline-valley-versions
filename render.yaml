@@ -1,0 +1,11 @@
+# Render Blueprint: serves the Redline Valley version browser as a free static site.
+services:
+  - type: web
+    name: redline-valley-versions
+    runtime: static
+    buildCommand: echo "No build step needed"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
