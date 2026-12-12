@@ -131,6 +131,11 @@ body:not(.dirtj) #tRace{display:none}
 #msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);text-shadow:0 2px 16px rgba(0,0,0,.6);transition:opacity .4s}
 #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:max(16px,env(safe-area-inset-left,0px));padding:10px 14px;transition:opacity 1s}
 #goal{top:calc(env(safe-area-inset-top,0px) + 54px);left:50%;transform:translateX(-50%);padding:7px 14px 10px;max-width:min(620px,84vw);width:max-content;text-align:center;overflow:hidden;transition:background .3s,border-color .3s}
+#goal{padding-right:34px!important}#goalX{position:absolute;right:4px;top:3px;pointer-events:auto;background:none;border:0;color:var(--dim);font:600 20px/1 system-ui,sans-serif;padding:3px 8px;cursor:pointer;border-radius:6px}#goalX:hover{color:#fff;background:rgba(255,255,255,.08)}
+#pMis .pmT{display:flex;justify-content:space-between;align-items:center;gap:10px}#pMis .pmT button{font-size:12px;padding:6px 10px}
+#pMisNow .now{margin-top:8px}#pMisL{max-height:min(220px,30vh);overflow:auto;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:1px;margin-top:6px}
+#pMisL .h{font-family:var(--display);letter-spacing:.06em;color:var(--dim);margin-top:6px}#pMisL .m{display:flex;gap:8px;color:var(--dim)}#pMisL .m i{font-style:normal;width:14px;flex:none;text-align:center}
+#pMisL .m.pk{cursor:pointer;border-radius:4px;padding:1px 4px;margin:0 -4px}#pMisL .m.pk:hover{background:rgba(255,255,255,.07)}#pMisL .m.ok{color:var(--green)}#pMisL .m.cur{color:#fff}#pMisL .m.cur i{color:var(--amber)}#pMisL .m em{font-style:normal;margin-left:auto;color:var(--green);white-space:nowrap}#pMisNow .now{color:var(--ink);background:rgba(255,193,94,.1);border-left:3px solid var(--amber);padding:5px 8px;margin:2px 0 4px;border-radius:4px}
 #goal span{display:block;font-family:var(--display);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
 #goal b{font-weight:600;font-size:15px;color:#fff}
 #goal em{font-style:normal;font-weight:700;font-size:14px;color:var(--green);margin-left:10px;white-space:nowrap}
@@ -278,7 +283,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56.1</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -288,7 +293,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.56 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.56.1 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -380,7 +385,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     </div>
   </div>
   <div class="panel hidden" id="modeTag">Sandbox · open world</div>
-  <div class="panel hidden" id="goal"><span id="goalN"></span><b id="goalT"></b><em id="goalP"></em><i><u id="goalB"></u></i></div>
+  <div class="panel hidden" id="goal"><button id="goalX" type="button" title="Hide the mission card (the Esc menu brings it back)" aria-label="Hide the mission card">×</button><span id="goalN"></span><b id="goalT"></b><em id="goalP"></em><i><u id="goalB"></u></i></div>
   <canvas class="panel" id="map" width="340" height="340"></canvas>
   <div class="panel hidden" id="board"></div>
   <div class="panel" id="speedo">
@@ -508,6 +513,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
       <button id="pRev">Reviews</button>
       <button id="pMenu">Main menu</button>
     </div>
+    <div id="pMis" class="hidden"><div class="pmT"><div class="eyebrow" style="margin:0">Missions</div><button id="pMisT" class="btn2"></button></div><div id="pMisNow"></div><div id="pMisL"></div></div>
     <div><div class="label" style="margin:2px 0 8px">Render distance</div><div id="pRd"><button class="chip" data-rd="3000">Near · 3 km</button><button class="chip" data-rd="6000">Medium · 6 km</button><button class="chip" data-rd="12000">Far · 12 km</button><button class="chip" data-rd="0">Max · whole map</button></div></div>
     <div id="pCampInfo" class="small hidden" style="margin-top:10px"></div>
     <div id="pPl" class="hidden"><div class="eyebrow" style="margin-top:14px">Players in your room</div><div id="pPlList"></div></div>
@@ -8972,7 +8978,7 @@ function showResults() {
   if (S.online && !Net.isHost) $('rEyebrow').textContent = 'Chequered flag · waiting for the host';
   $('results').classList.remove('hidden'); showHUD(false);
 }
-function toMenu() { CAMP.on = false; campBeam(null); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
+function toMenu() { campSavePos(); CAMP.on = false; campBeam(null); setTimeout(topBar, 0); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
   S.state = 'menu'; S.mode = 'race'; walls.visible = true;
   for (const id of ['results', 'pause', 'bigmapWrap']) $(id).classList.add('hidden');
   showHUD(false); $('menu').classList.remove('hidden');
@@ -9016,7 +9022,7 @@ function showMsg(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1
 // v0.51.2: the bar at the very top of the menu. Race and sandbox: the start button. Online before you are in a room: the same button makes a room.
 // In a room: the host's start buttons, or for a guest the wait line and the join button.
 function topBar() {
-  if (S.pickMode === 'campaign') { const i = CAMP.d ? CAMP.d.i : 0; $('start').textContent = Net.kind === 'camp' ? 'Back into the campaign' : Net.on ? 'Leave your room first' : i >= CAMP_M.length ? 'Free roam · campaign done' : i ? 'Continue · mission ' + (i + 1) : 'Start campaign'; $('start').classList.remove('hidden'); $('lTop').classList.add('hidden'); return; }
+  if (S.pickMode === 'campaign') { const i = CAMP.d ? CAMP.d.i : 0; $('start').textContent = Net.kind === 'camp' ? 'Back into the campaign' : Net.on ? 'Leave your room first' : i >= CAMP_M.length ? 'Free roam · campaign done' : i || (CAMP.d && CAMP.d.pos) ? 'Continue campaign' : 'Start campaign'; $('start').classList.remove('hidden'); $('lTop').classList.add('hidden'); return; }
   const onl = S.pickMode === 'online', room = onl && Net.on;
   $('start').textContent = onl ? 'Create a room' : S.pickMode === 'sandbox' ? (GOALS.i < 3 ? 'Play · first drive' : 'Enter sandbox') : 'Start race';
   $('start').classList.toggle('hidden', room); $('lTop').classList.toggle('hidden', !room);
@@ -9078,7 +9084,7 @@ function leaveRoom() { Net.cleanup(); S.online = false; S.sessId = -1; S.lateRac
 $('lLeave').onclick = leaveRoom;
 $('pLobby').onclick = () => { $('pause').classList.add('hidden'); if (audio) audio.ctx.resume(); hostStart('lobby'); };
 $('rRoam').onclick = () => hostStart('roam');
-$('start').onclick = () => { if (S.pickMode === 'campaign') { if (Net.kind === 'camp') { S.sessId = -1; netApplySession(); return; } if (Net.on) return; initAudio(); S.online = false; startSandbox(); return; } if (S.pickMode === 'online') { $('oCreate').click(); return; } initAudio(); S.online = false; S.pickMode === 'sandbox' ? startSandbox() : startRace(); };
+$('start').onclick = () => { if (S.pickMode === 'campaign') { if (Net.kind === 'camp') { S.sessId = -1; netApplySession(); return; } if (Net.on) return; initAudio(); S.online = false; campCarPick(); startSandbox(); campRestore(); return; } if (S.pickMode === 'online') { $('oCreate').click(); return; } initAudio(); S.online = false; S.pickMode === 'sandbox' ? startSandbox() : startRace(); };
 $('pResume').onclick = () => pause(false);
 // v0.22 settings and reviews open as their own screens (from the title menu or the pause menu)
 const OVS = ['setWrap', 'revWrap'];
@@ -11905,7 +11911,7 @@ function goalDraw(txt, pay, p, done) { const el = GOALS.el || (GOALS.el = $('goa
   $('goalB').style.width = Math.round(clamp(p, 0, 1) * 100) + '%'; }
 function updateGoals(dt) { const el = GOALS.el || (GOALS.el = $('goal')); if (!el) return;
   if (CAMP.on) { campUpdate(dt); return; } // v0.56
-  const G = GOALS.list[GOALS.i], show = !!G && !SPEC.on && player && (S.state === 'sandbox' || S.state === 'race' || S.state === 'finished' || S.state === 'countdown') && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear; // v0.55: the derby board sits where the goal card is
+  const G = GOALS.list[GOALS.i], show = !!G && !SPEC.on && player && (S.state === 'sandbox' || S.state === 'race' || S.state === 'finished' || S.state === 'countdown') && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear && !S.goalHide; // v0.55, v0.56.1 hidden with its x: the derby board sits where the goal card is
   if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
   if (!G || !player || SPEC.on) return;
   if (GOALS.doneT > 0) { GOALS.doneT -= dt; if (GOALS.doneT <= 0) { GOALS.i++; GOALS.st = null; GOALS.last = ''; try { localStorage.setItem('rv_goals', GOALS.i); } catch (e) {} if (!GOALS.list[GOALS.i]) { showMsg('Every goal done · the valley is yours'); el.classList.add('hidden'); } } return; }
@@ -11933,7 +11939,7 @@ function updateHUD() {
   } else {
     board.classList.add('hidden');
     S.topSpeed = Math.max(S.topSpeed || 0, v);
-    $('modeTag').textContent = S.online ? (Net.kind === 'camp' ? `Campaign · code ${Net.code} · ${remotes.size + 1} playing` : Net.kind === 'free' ? `Free Play · ${remotes.size + 1} driving` : `Online · room ${Net.code} · ${remotes.size + 1} driving`) : CAMP.on ? 'Campaign · ' + (CAMP.d.i < CAMP_M.length ? 'mission ' + (CAMP.d.i + 1) + ' of ' + CAMP_M.length : 'complete') : 'Sandbox · open world';
+    $('modeTag').textContent = S.online ? (Net.kind === 'camp' ? `Campaign · code ${Net.code} · ${remotes.size + 1} playing` : Net.kind === 'free' ? `Free Play · ${remotes.size + 1} driving` : `Online · room ${Net.code} · ${remotes.size + 1} driving`) : CAMP.on ? 'Campaign · ' + (CAMP.d.sel >= 0 ? 'mission ' + (CAMP.d.sel + 1) + ' of ' + CAMP_M.length : CAMP.d.i >= CAMP_M.length ? 'complete' : 'free roam') : 'Sandbox · open world';
     $('posBig').innerHTML = `${S.topSpeed}<small> top</small>`; $('lapLn').textContent = `Alt ${Math.round(c.y)} m` + (c.fly && c.fly.hold !== undefined ? ' · HOVER ' + Math.round(c.fly.hold) : '');
     $('tLap').textContent = c.onGround ? '–' : c.air.toFixed(1) + 's'; $('tBest').textContent = (S.bestAir || 0).toFixed(1) + 's';
     $('tTot').textContent = c.inWater || c.spec.boat ? 'Water' : FL.on && flPaved(c.pos.x, c.pos.y) ? flPaved(c.pos.x, c.pos.y) : c.surfaceRoad() ? 'Tarmac' : dirtQ(c.pos.x, c.pos.y) && DQ.d < DIRT.HW + 1 ? 'Dirt' : (c.y > 170 ? 'Rock' : 'Grass');
@@ -12062,7 +12068,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56.1';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -12570,10 +12576,12 @@ function campLoad() {
   let d = null; try { d = JSON.parse(localStorage.getItem('rv_camp') || 'null'); } catch (e) {}
   if (!d || typeof d !== 'object') d = {};
   const sec = typeof d.sec === 'string' && /^[a-z0-9]{8,24}$/.test(d.sec) ? d.sec : Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 6);
-  CAMP.d = { i: clamp(num(d.i) | 0, 0, CAMP_M.length), earned: Math.max(0, num(d.earned) | 0), t0: num(d.t0, Date.now()), sec, vis: ['private', 'public', 'closed'].includes(d.vis) ? d.vis : 'private', cap: [2, 4, 8].includes(d.cap) ? d.cap : 4, help: d.help === 0 ? 0 : 1, best: d.best && typeof d.best === 'object' ? d.best : {}, won: num(d.won) | 0 };
+  const n0 = clamp(num(d.i) | 0, 0, CAMP_M.length), done = CAMP_M.map((m, k) => Array.isArray(d.done) ? (d.done[k] ? 1 : 0) : k < n0 ? 1 : 0);
+  CAMP.d = { done, sel: Number.isInteger(d.sel) && d.sel >= -1 && d.sel < CAMP_M.length ? d.sel : campNext(done, -1), pos: d.pos && typeof d.pos === 'object' ? d.pos : null, i: 0, earned: Math.max(0, num(d.earned) | 0), t0: num(d.t0, Date.now()), sec, vis: ['private', 'public', 'closed'].includes(d.vis) ? d.vis : 'private', cap: [2, 4, 8].includes(d.cap) ? d.cap : 4, help: d.help === 0 ? 0 : 1, best: d.best && typeof d.best === 'object' ? d.best : {}, won: num(d.won) | 0 };
   campSave();
 }
-function campSave() { try { localStorage.setItem('rv_camp', JSON.stringify(CAMP.d)); } catch (e) {} }
+function campNext(done, from) { for (let k = 1; k <= CAMP_M.length; k++) { const j = (from + k + CAMP_M.length) % CAMP_M.length; if (!done[j]) return j; } return -1; } // the first mission not done after this one
+function campSave() { if (CAMP.d) CAMP.d.i = CAMP.d.done.reduce((a, b) => a + b, 0); try { localStorage.setItem('rv_camp', JSON.stringify(CAMP.d)); } catch (e) {} }
 campLoad();
 function campDay() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function campCode(day) { // 6 letters / digits from the secret and the owner's local date (no I, O, 0 or 1, they look alike)
@@ -12584,7 +12592,7 @@ function campCode(day) { // 6 letters / digits from the secret and the owner's l
 const campName = () => (cleanName(S.name) || 'Driver') + "'s campaign";
 const campCrew = () => Net.kind === 'camp' && !Net.campOwner; // playing in someone else's campaign
 function campOwnerSt() { const R = Net.relay; return R && R.camp ? R.ownerSt : null; }
-function campIdx() { if (campCrew()) { const o = campOwnerSt(); return o ? clamp(num(o.i) | 0, 0, CAMP_M.length) : -1; } return CAMP.d.i; }
+function campIdx() { if (campCrew()) { const o = campOwnerSt(); return o ? clamp(num(o.i) | 0, -1, CAMP_M.length - 1) : -1; } return CAMP.d.sel; }
 function campTP(re) { const t = TELEPORTS.find(t => re.test(t.name)); return t ? { x: t.x, z: t.z, n: t.name.replace(/ · .*/, '') } : null; }
 function campTarget(M, st) { if (!M) return null; if (M.k === 'run') return campTP(st && st.ph ? M.b : M.a); if (M.at || M.hint) return campTP(M.at || M.hint); return null; }
 // a mission event from the game (races, jobs, landings, wrecks, busted): counts only for the mission being played right now
@@ -12635,10 +12643,11 @@ function campCheck(M, st, dt) {
   }
 }
 function campPayout(M, i, by) { // the owner (or a solo player) finishes a mission
-  const D = CAMP.d; if (D.i !== i) return;
-  D.i = i + 1; D.earned += M.pay; addMoney(M.pay); let msg = (by ? by + ' did it for the crew · ' : '') + 'Mission done · +$' + M.pay.toLocaleString();
-  const N = CAMP_M[i + 1];
-  if (!N || N.ch !== M.ch) { const bonus = 1000 * (M.ch + 1); D.earned += bonus; addMoney(bonus); msg = 'Chapter ' + (M.ch + 1) + ' done · ' + CAMP_CH[M.ch] + ' · +$' + (M.pay + bonus).toLocaleString(); }
+  const D = CAMP.d; if (D.sel !== i) return;
+  const again = !!D.done[i], pay = again ? Math.round(M.pay / 2) : M.pay; D.done[i] = 1; D.sel = campNext(D.done, i);
+  D.earned += pay; addMoney(pay); let msg = (by ? by + ' did it for the crew · ' : '') + (again ? 'Replay done · +$' : 'Mission done · +$') + pay.toLocaleString();
+  const chDone = !again && CAMP_M.every((m, k) => m.ch !== M.ch || D.done[k]), N = again || D.done.some(x => !x) ? 1 : null;
+  if (chDone) { const bonus = 1000 * (M.ch + 1); D.earned += bonus; addMoney(bonus); msg = 'Chapter ' + (M.ch + 1) + ' done · ' + CAMP_CH[M.ch] + ' · +$' + (pay + bonus).toLocaleString(); }
   if (!N) { D.won++; msg = 'CAMPAIGN COMPLETE · you are a Valley Legend'; const ce = $('center'); if (ce) { ce.textContent = 'VALLEY LEGEND'; setTimeout(() => { if (ce.textContent === 'VALLEY LEGEND') ce.textContent = ''; }, 4000); } }
   campSave(); showMsg(msg); CAMP.doneTxt = msg; MAPH.dirty = 1;
 }
@@ -12672,15 +12681,18 @@ function campBeam(T) {
 function campUpdate(dt) { // runs from updateGoals while a campaign is being played
   const el = GOALS.el || (GOALS.el = $('goal')); if (!el) return;
   const crew = campCrew(), i = campIdx(), M = CAMP_M[i], o = crew ? campOwnerSt() : null;
-  const show = !!player && !SPEC.on && S.state === 'sandbox' && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear && !RACING();
+  const show = !!player && !SPEC.on && S.state === 'sandbox' && !S.goalHide && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear && !RACING();
   if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
   if (crew && Net.relay && performance.now() - Net.relay.ownerT > 12000) { netLost('The campaign owner left.'); return; }
   if (!player) return;
-  if (Net.campOwner && CAMP.d.help) for (const [, p] of Net.players) { const cp = p.st && p.st.cp; if (cp && Array.isArray(cp.d) && cp.d[0] === CAMP.d.i && CAMP.doneT <= 0 && CAMP_M[CAMP.d.i]) { campDone(CAMP_M[CAMP.d.i], CAMP.d.i, cleanName(p.st.n)); break; } }
+  if (Net.campOwner && CAMP.d.help) for (const [, p] of Net.players) { const cp = p.st && p.st.cp; if (cp && Array.isArray(cp.d) && cp.d[0] === CAMP.d.sel && CAMP.doneT <= 0 && CAMP_M[CAMP.d.sel]) { campDone(CAMP_M[CAMP.d.sel], CAMP.d.sel, cleanName(p.st.n)); break; } }
   if (crew && CAMP.claim && i !== CAMP.claim[0]) CAMP.claim = 0;
   const who = crew ? (o && typeof o.n === 'string' ? cleanName(o.n.replace(/'s campaign$/, '')) + "'s campaign" : 'Campaign') : 'Chapter ' + ((M ? M.ch : 4) + 1) + ' · ' + CAMP_CH[M ? M.ch : 4];
   if (CAMP.doneT > 0) { CAMP.doneT -= dt; campBeam(null); campCard('Done', CAMP.doneTxt, 0, 1, true); return; }
-  if (!M) { campBeam(null); campCard(crew && i < 0 ? 'Campaign' : who, crew && i < 0 ? 'Waiting for the owner…' : 'Campaign complete · free roam, or start over from the menu', 0, 1, false); return; }
+  campSavePos(dt);
+  if (!M) { campBeam(null); const all = CAMP.d.done.every(x => x);
+    if (!crew && !all) { if (!el.classList.contains('hidden')) el.classList.add('hidden'); return; } // missions off: just roam
+    campCard(crew ? 'Campaign' : who, crew ? 'The owner has missions off · free roam together' : 'Campaign complete · pick any mission to play again in the Esc menu', 0, 1, false); return; }
   if (crew && CAMP.claim) { campBeam(null); campCard(who + ' · mission ' + (i + 1) + ' of ' + CAMP_M.length, 'You did this one · waiting for the owner to do it', 0, 1, true); return; }
   const st = CAMP.st || (CAMP.st = { i });
   if (st.i !== i) { CAMP.st = { i }; return; }
@@ -12706,7 +12718,7 @@ function campBigPin(g, w2m, items) {
 // what this player tells the others in a campaign room (rides in the normal state packet)
 function campNetState() {
   if (Net.kind !== 'camp') return 0; const R = Net.relay;
-  if (Net.campOwner) return { o: 1, i: CAMP.d.i, n: campName(), c: Net.code, cr: R && R.crew ? R.crew.slice(0, 8) : [], cap: CAMP.d.cap, lk: CAMP.d.vis === 'closed' ? 1 : 0, h: CAMP.d.help, kick: Net.ban.size ? [...Net.ban].slice(0, 32) : 0 };
+  if (Net.campOwner) return { o: 1, i: CAMP.d.sel, n: campName(), c: Net.code, cr: R && R.crew ? R.crew.slice(0, 8) : [], cap: CAMP.d.cap, lk: CAMP.d.vis === 'closed' ? 1 : 0, h: CAMP.d.help, kick: Net.ban.size ? [...Net.ban].slice(0, 32) : 0 };
   return CAMP.claim ? { d: CAMP.claim } : 0;
 }
 function campMove(code) { // the room moves to a new code (midnight, or the owner made a new one); the old topic is kept for 2 minutes
@@ -12742,11 +12754,11 @@ async function campGo(fn, label) {
 function campOpen() { campGo(() => Net.camp(campCode(), true), 'Opening your campaign to friends…'); }
 function campUI() {
   const box = $('campBox'); if (!box || !CAMP.d || box.classList.contains('hidden')) return;
-  const D = CAMP.d, inR = Net.kind === 'camp', own = inR && Net.campOwner, i = D.i, M = CAMP_M[i];
+  const D = CAMP.d, inR = Net.kind === 'camp', own = inR && Net.campOwner, i = D.i, M = CAMP_M[D.sel];
   $('cProg').textContent = Math.min(i, CAMP_M.length) + ' of ' + CAMP_M.length + ' missions · $' + D.earned.toLocaleString() + ' earned';
-  $('cChs').innerHTML = CAMP_CH.map((n, ch) => { const ms = CAMP_M.map((m, k) => [m, k]).filter(([m]) => m.ch === ch), done = ms.filter(([, k]) => k < i).length, cur = M && M.ch === ch;
-    return `<div class="cch${done === ms.length ? ' done' : cur ? ' cur' : ''}"><b>${ch + 1} · ${esc(n)}</b><span>${ms.map(([, k]) => k < i ? '●' : '○').join('')}</span></div>`; }).join('');
-  $('cNow').innerHTML = M ? `Next: <b>${esc(M.t)}</b> · ${esc(M.txt())} · <span style="color:var(--green)">+$${M.pay.toLocaleString()}</span>` : '<b>Campaign complete.</b> You are a Valley Legend' + (D.won > 1 ? ' (' + D.won + ' times)' : '') + '. Start over below to play it again.';
+  $('cChs').innerHTML = CAMP_CH.map((n, ch) => { const ms = CAMP_M.map((m, k) => [m, k]).filter(([m]) => m.ch === ch), done = ms.filter(([, k]) => D.done[k]).length, cur = M && M.ch === ch;
+    return `<div class="cch${done === ms.length ? ' done' : cur ? ' cur' : ''}"><b>${ch + 1} · ${esc(n)}</b><span>${ms.map(([, k]) => D.done[k] ? '●' : '○').join('')}</span></div>`; }).join('');
+  $('cNow').innerHTML = !M && i < CAMP_M.length ? 'Missions are off: you just roam. Pick one in the Esc menu.' : M ? `Next: <b>${esc(M.t)}</b> · ${esc(M.txt())} · <span style="color:var(--green)">+$${M.pay.toLocaleString()}</span>` : '<b>Campaign complete.</b> You are a Valley Legend' + (D.won > 1 ? ' (' + D.won + ' times)' : '') + '. Start over below to play it again.';
   for (const b of box.querySelectorAll('[data-cv]')) b.setAttribute('aria-pressed', b.dataset.cv === D.vis);
   for (const b of box.querySelectorAll('[data-cc]')) b.setAttribute('aria-pressed', +b.dataset.cc === D.cap);
   for (const b of box.querySelectorAll('[data-ch]')) b.setAttribute('aria-pressed', +b.dataset.ch === D.help);
@@ -12757,7 +12769,7 @@ function campUI() {
   if (document.activeElement !== $('cCode') && !$('cCode').value) $('cCode').placeholder = 'CODE';
   if (inR) {
     const o = campOwnerSt();
-    $('cRoomHead').textContent = own ? 'Your campaign is open · code ' + Net.code + ' · ' + (Net.players.size + 1) + ' of ' + D.cap + ' players' : 'You are in ' + (o && o.n ? cleanName(String(o.n).replace(/'s campaign$/, '')) + "'s campaign" : 'a campaign') + ' · mission ' + (campIdx() + 1) + ' of ' + CAMP_M.length;
+    $('cRoomHead').textContent = own ? 'Your campaign is open · code ' + Net.code + ' · ' + (Net.players.size + 1) + ' of ' + D.cap + ' players' : 'You are in ' + (o && o.n ? cleanName(String(o.n).replace(/'s campaign$/, '')) + "'s campaign" : 'a campaign') + (campIdx() >= 0 ? ' · mission ' + (campIdx() + 1) + ' of ' + CAMP_M.length : ' · free roam');
     const ul = $('cPlayers'); ul.textContent = ''; const list = [{ n: S.name + ' (you)', me: true, own }];
     for (const [id, p] of Net.players) list.push({ id, n: cleanName(p.st.n), own: id === Net.hostId });
     for (const p of list) { const li = document.createElement('div'); li.className = 'pl' + (p.me ? ' me' : ''); const a = document.createElement('b'); a.textContent = p.n; const b = document.createElement('span'); b.textContent = p.own ? 'owner' : 'crew';
@@ -12772,8 +12784,59 @@ function campUI() {
       j.onclick = () => campGo(() => Net.camp(e.c, false), 'Joining ' + e.n + '…'); r.append(t, j); li.append(a, r); pub.append(li); } }
   campStatus(CAMP.statusTxt, CAMP.statusBad);
 }
+// v0.56.1: Continue puts you back where you were: place, heading, car / plane / on foot, plane type, time of day, rain, wanted stars.
+// Saved every 3 s while you play your own campaign, when you go back to the menu and when the page closes.
+function campSavePos(dt) {
+  if (dt !== undefined) { CAMP.posT = (CAMP.posT || 0) + dt; if (CAMP.posT < 3) return; } CAMP.posT = 0;
+  if (!CAMP.on || campCrew() || !player || S.mode !== 'sandbox' || (S.state !== 'sandbox' && S.state !== 'paused') || RACING() || SPEC.on) return;
+  const c = player, F = c.fly, fo = FOOT.on && !FOOT.inside && !FOOT.ride && !S.jailT;
+  CAMP.d.pos = { x: +c.pos.x.toFixed(1), z: +c.pos.y.toFixed(1), y: +c.y.toFixed(1), h: +c.h.toFixed(3), car: SPECS.indexOf(c.spec), fly: F && !F.ground ? 1 : 0, fk: F ? F.kind || 0 : 0, spd: F ? +F.spd.toFixed(1) : 0,
+    foot: fo ? [+FOOT.x.toFixed(1), +FOOT.z.toFixed(1), +FOOT.h.toFixed(3)] : 0, tod: S.tod, rain: WEATHER.target > 0.5 ? 1 : 0, w: S.wanted || 0, t: Date.now() };
+  campSave();
+}
+addEventListener('pagehide', () => campSavePos()); addEventListener('beforeunload', () => campSavePos());
+function campCarPick() { const p = CAMP.d && CAMP.d.pos; if (!p) return; const sp = SPECS[p.car]; if (sp && !sp.boat && p.car !== S.car) { if (!SPECS[S.car].hidden) S.lastCar = S.car; S.car = p.car; } }
+function campRestore() {
+  const p = CAMP.d && CAMP.d.pos; if (!p || !player || !isFinite(p.x) || !isFinite(p.z)) return;
+  if ([0, 1, 2].includes(p.tod) && p.tod !== S.tod) { S.tod = p.tod; setTimeOfDay(S.tod); }
+  if (p.rain) { WEATHER.forced = 1; WEATHER.target = 1; WEATHER.rain = 1; }
+  player.placeAt(p.x, p.z, num(p.h)); S.camSnap = true; CAMP.lastPos = null;
+  if (p.fly && !player.spec.tank) { startFly(player); const F = player.fly; if (F) { if (p.fk) setPlaneKind(player, clamp(p.fk | 0, 0, 7), true); F.ground = false; player.y = Math.max(num(p.y), flyGround(p.x, p.z) + 40); F.spd = Math.max(num(p.spd), 55); player.onGround = false; } }
+  else if (Array.isArray(p.foot)) { player.vel.set(0, 0); player.vF = 0; footAction(); if (FOOT.on) { FOOT.x = num(p.foot[0], FOOT.x); FOOT.z = num(p.foot[1], FOOT.z); FOOT.h = FOOT.camYaw = num(p.foot[2]); FOOT.y = groundAt(FOOT.x, FOOT.z); } }
+  if (p.w > 0) setWanted(p.w);
+  showMsg('Welcome back · right where you left off');
+}
+// v0.56.1: pick a mission from the Esc menu, or none (just roam)
+function campPick(k) {
+  if (campCrew()) { showMsg('Your friend picks the missions in their campaign'); return; }
+  CAMP.d.sel = k; campSave(); CAMP.st = null; CAMP.doneT = 0; CAMP.last = ''; CAMP.lastPos = null; MAPH.dirty = 1;
+  if (k >= 0 && S.goalHide) goalHide(0);
+  showMsg(k >= 0 ? 'Mission ' + (k + 1) + ' · ' + CAMP_M[k].t + (CAMP.d.done[k] ? ' · replay pays half' : '') : 'Missions off · just roam (pick one in the Esc menu)');
+  misPause();
+}
 setInterval(() => { campListSync(); if (!$('menu').classList.contains('hidden') && S.pickMode === 'campaign') campUI(); }, 1000);
-function campPauseInfo() { const e = $('pCampInfo'); if (!e) return; const on = Net.kind === 'camp'; e.classList.toggle('hidden', !on); if (!on) return;
+function goalHide(on) { S.goalHide = on ? 1 : 0; try { localStorage.setItem('rv_goalhide', S.goalHide); } catch (e) {} if (on) $('goal').classList.add('hidden'); CAMP.last = ''; GOALS.last = ''; misPause(); }
+try { S.goalHide = +localStorage.getItem('rv_goalhide') ? 1 : 0; } catch (e) {}
+$('goalX').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); goalHide(1); showMsg('Mission card hidden · the Esc menu shows it again'); });
+$('goalX').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+$('pMisT').onclick = () => { goalHide(!S.goalHide); };
+function misPause() { // v0.56.1: the missions list in the Esc menu
+  const box = $('pMis'); if (!box) return; const camp = CAMP.on, gl = !camp && S.mode === 'sandbox' && GOALS.list[GOALS.i];
+  box.classList.toggle('hidden', !camp && !gl); if (!camp && !gl) return;
+  $('pMisT').textContent = S.goalHide ? 'Show the mission card' : 'Hide the mission card';
+  const L = $('pMisL'); L.textContent = ''; const NW = $('pMisNow'); NW.textContent = ''; const add = (cls, html, to) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; (to || L).append(d); return d; };
+  if (!camp) { GOALS.list.forEach((G, k) => { const st = k < GOALS.i ? 'ok' : k === GOALS.i ? 'cur' : ''; add('m ' + st, `<i>${st === 'ok' ? '✓' : st ? '▶' : '○'}</i><span>${esc(G.txt())}</span><em>+$${G.pay.toLocaleString()}</em>`); }); return; }
+  const i = campIdx(), crew = campCrew(), M = CAMP_M[i];
+  if (M) add('now', `<b>Now · ${esc(M.t)}</b><br>${esc(M.txt())}`, NW); else add('now', crew ? 'Your friend has missions off' : CAMP.d.done.every(x => x) ? '<b>Campaign complete.</b> You are a Valley Legend. Pick any mission to play it again.' : 'No mission picked · you are just roaming', NW);
+  if (crew) add('small', 'This is your friend\'s campaign. Your own progress is kept for when you play yours.', NW);
+  if (!crew) add('small', 'Tap a mission to play it. Done ones can be played again for half pay.', NW);
+  let cur = null;
+  CAMP_M.forEach((m, k) => { if (m.ch !== cur) { cur = m.ch; const n = CAMP_M.filter(x => x.ch === m.ch), dn = n.filter(x => CAMP.d.done[CAMP_M.indexOf(x)]).length; add('h', `Chapter ${m.ch + 1} · ${esc(CAMP_CH[m.ch])} · ${dn}/${n.length}`); }
+    const ok = crew ? k < i : CAMP.d.done[k], st = k === i ? 'cur' : ok ? 'ok' : ''; const r = add('m ' + st + (crew ? '' : ' pk'), `<i>${k === i ? '▶' : ok ? '✓' : '○'}</i><span>${k + 1}. ${esc(m.t)}</span><em>+$${(ok && !crew ? Math.round(m.pay / 2) : m.pay).toLocaleString()}</em>`); r.title = m.txt(); if (!crew) r.onclick = () => campPick(k); });
+  if (!crew) { const r = add('m pk' + (i < 0 ? ' cur' : ''), `<i>${i < 0 ? '▶' : '○'}</i><span>No mission · just roam</span>`); r.onclick = () => campPick(-1); }
+  const c = L.querySelector('.m.cur'); if (c) setTimeout(() => { L.scrollTop = Math.max(0, c.offsetTop - L.offsetTop - 70); }, 0);
+}
+function campPauseInfo() { misPause(); const e = $('pCampInfo'); if (!e) return; const on = Net.kind === 'camp'; e.classList.toggle('hidden', !on); if (!on) return;
   e.textContent = Net.campOwner ? 'Campaign code ' + Net.code + ' · ' + { private: 'private', public: 'public', closed: 'closed to new players' }[CAMP.d.vis] + ' · ' + (Net.players.size + 1) + ' of ' + CAMP.d.cap + ' players' : 'Playing in a friend\'s campaign · code ' + Net.code; }
 $('pCamp').onclick = () => { pause(false); showMsg('Opening your campaign to friends…'); campOpen(); };
 for (const b of document.querySelectorAll('#campBox [data-cv]')) b.onclick = () => { CAMP.d.vis = b.dataset.cv; campSave(); CAMP.beaconT = 0; campUI(); };
@@ -12786,7 +12849,7 @@ $('cCode').onkeydown = e => { if (e.key === 'Enter') $('cJoin').click(); };
 $('cLeave').onclick = () => { leaveRoom(); S.pickMode = 'campaign'; buildMenu(); };
 $('cCopy').onclick = async () => { const code = Net.kind === 'camp' && Net.campOwner ? Net.code : campCode(), t = 'Play my Redline Valley campaign with me! Pick Campaign in the menu and join with code ' + code + ' (it works today only). https://redline-valley.onrender.com'; try { await navigator.clipboard.writeText(t); $('cCopy').textContent = 'Copied'; } catch (e) { $('cCopy').textContent = code; } setTimeout(() => $('cCopy').textContent = 'Copy invite', 1600); };
 $('cNewCode').onclick = () => { CAMP.d.sec = Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 6); campSave(); if (Net.kind === 'camp' && Net.campOwner) campMove(campCode()); campStatus('New code made. The old one stops working.'); campUI(); };
-$('cReset').onclick = () => { if (CAMP.arm && performance.now() - CAMP.arm < 4000) { CAMP.arm = 0; Object.assign(CAMP.d, { i: 0, earned: 0, t0: Date.now(), best: {} }); campSave(); campStatus('Campaign progress erased. Mission 1 is next.'); buildMenu(); return; } CAMP.arm = performance.now(); campUI(); setTimeout(campUI, 4100); };
+$('cReset').onclick = () => { if (CAMP.arm && performance.now() - CAMP.arm < 4000) { CAMP.arm = 0; Object.assign(CAMP.d, { i: 0, done: CAMP_M.map(() => 0), sel: 0, pos: null, earned: 0, t0: Date.now(), best: {} }); campSave(); campStatus('Campaign progress erased. Mission 1 is next.'); buildMenu(); return; } CAMP.arm = performance.now(); campUI(); setTimeout(campUI, 4100); };
 let lobbyT = 0;
 function netTick() {
   if (!Net.on) return;
@@ -12808,7 +12871,7 @@ function netApplySession() {
   if (s.mode === 'lobby') { if (S.state !== 'menu') toMenu(); return; }
   if (Net.kind === 'camp') { S.pickMode = 'campaign'; // v0.56: the owner who opens the campaign from the pause menu keeps playing where they are
     if (Net.campOwner && player && S.mode === 'sandbox' && CAMP.on && (S.state === 'sandbox' || S.state === 'paused')) { if (S.state === 'paused') S.state = S.prevState; showMsg('Your campaign is open · code ' + Net.code + ' · ' + (CAMP.d.vis === 'public' ? 'public' : CAMP.d.vis === 'closed' ? 'closed' : 'private')); return; }
-    initAudio(); startSandbox(); const o = Net.players.get(Net.hostId);
+    initAudio(); if (Net.campOwner) campCarPick(); startSandbox(); if (Net.campOwner) campRestore(); const o = Net.players.get(Net.hostId);
     if (!Net.campOwner && o && o.st && o.st.m === 'sandbox' && o.st.g && !o.st.fl && !o.st.wa) { player.placeAt(num(o.st.x) + Math.sin(num(o.st.h) + 1.57) * 7, num(o.st.z) + Math.cos(num(o.st.h) + 1.57) * 7, num(o.st.h)); S.camSnap = true; }
     showMsg(Net.campOwner ? 'Your campaign is open · code ' + Net.code : 'You joined the campaign · play the mission together'); return; }
   initAudio();
