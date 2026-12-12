@@ -53,6 +53,10 @@ input.gpf,textarea.gpf{outline:3px solid var(--amber)!important;outline-offset:2
 .seg button b{display:block;font-family:var(--display);font-size:17px;letter-spacing:.04em}
 .seg button small{color:var(--dim);font-size:12px}
 #modes{grid-template-columns:1fr 1fr}
+#mCamp{grid-column:1/-1;border-color:rgba(255,193,94,.5);background:linear-gradient(180deg,rgba(255,193,94,.15),rgba(255,193,94,.03))}#mCamp b{color:#ffd27a}#mCamp[aria-pressed="true"]{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
+.cch{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--faint);font-size:13px}.cch b{font-family:var(--display);font-weight:600;letter-spacing:.03em;color:var(--dim)}.cch span{letter-spacing:.18em;color:var(--dim)}
+.cch.done b,.cch.done span{color:var(--green)}.cch.cur b{color:#fff}.cch.cur span{color:var(--amber)}
+#campBox .code{font-size:32px}#campBox .col{display:flex;flex-direction:column;gap:6px}#campBox #cCode{font-family:var(--display);font-weight:700;letter-spacing:.2em;text-transform:uppercase;text-align:center}
 #mFree{border-color:rgba(61,220,132,.45);background:linear-gradient(180deg,rgba(61,220,132,.14),rgba(61,220,132,.03))}#mFree b{color:#7dffb0}
 .seg button[aria-pressed="true"]{border-color:var(--sun);background:linear-gradient(180deg,rgba(255,138,61,.16),rgba(255,138,61,.04))}
 .cars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -274,7 +278,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.55.1</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -284,7 +288,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.55.1 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.56 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -295,8 +299,32 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
       <button id="mSand" aria-pressed="false"><b>Sandbox</b><small>41 km open world</small></button>
       <button id="mOnl" aria-pressed="false"><b>Online</b><small>with friends</small></button>
       <button id="mFree" aria-pressed="false"><b>Free Play</b><small id="mFreeSub">anyone · no code · tap to join</small></button>
+      <button id="mCamp" aria-pressed="false"><b>Campaign</b><small id="mCampSub">20 missions · saved on this device · invite friends</small></button>
     </div>
     <div class="row" id="trackRow" style="margin-top:10px"><button class="chip" data-tr="0">Solstice Circuit</button><button class="chip" data-tr="1">Dirt Rally · hills</button><button class="chip" data-tr="2">Demolition Derby</button></div>
+  </div>
+  <div id="campBox" class="hidden">
+    <div class="onl">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><div class="label" style="margin:0">Your campaign</div><span class="small" id="cProg"></span></div>
+      <div id="cChs"></div>
+      <div class="small" id="cNow"></div>
+      <div id="cRoom" class="hidden" style="display:flex;flex-direction:column;gap:6px"><div class="label" style="margin:4px 0 0" id="cRoomHead"></div><div id="cPlayers"></div><button class="btn2" id="cLeave">Leave the campaign room</button></div>
+      <div id="cSetup" style="display:flex;flex-direction:column;gap:10px">
+        <div class="label" style="margin:6px 0 0">Play it with friends</div>
+        <div class="row" id="cVis"><button class="chip" data-cv="private">Private · code only</button><button class="chip" data-cv="public">Public · anyone</button><button class="chip" data-cv="closed">Closed</button></div>
+        <div class="row"><span class="small">Players</span><button class="chip" data-cc="2">2</button><button class="chip" data-cc="4">4</button><button class="chip" data-cc="8">8</button></div>
+        <div class="row"><span class="small">Friends can finish missions for you</span><button class="chip" data-ch="1">On</button><button class="chip" data-ch="0">Off</button></div>
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><div><div class="label" style="margin-bottom:4px">Today's invite code</div><div class="code" id="cCodeTxt">······</div><div class="small" id="cCodeNote"></div></div><div class="col"><button class="btn2" id="cCopy">Copy invite</button><button class="btn2" id="cNewCode">New code now</button></div></div>
+        <button class="btn2 primary" id="cOpen">Open my campaign to friends</button>
+      </div>
+      <div id="cJoinBox" style="display:flex;flex-direction:column;gap:8px">
+        <div class="label" style="margin:6px 0 0">Join a friend's campaign</div>
+        <div class="jr"><input id="cCode" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false"><span></span><button class="btn2" id="cJoin">Join</button></div>
+        <div id="cPub"></div>
+      </div>
+      <div class="ostat" id="cStatus"></div>
+      <button class="btn2" id="cReset" style="align-self:flex-start;padding:6px 10px;font-size:11px">Start over</button>
+    </div>
   </div>
   <div id="online" class="hidden">
     <div class="onl">
@@ -475,11 +503,13 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
       <button class="primary" id="pResume">Resume</button>
       <button id="pRestart">Restart</button>
       <button id="pLobby" class="hidden">Everyone back to lobby</button>
+      <button id="pCamp" class="hidden">Invite friends to this campaign</button>
       <button id="pSet">Settings</button>
       <button id="pRev">Reviews</button>
       <button id="pMenu">Main menu</button>
     </div>
     <div><div class="label" style="margin:2px 0 8px">Render distance</div><div id="pRd"><button class="chip" data-rd="3000">Near · 3 km</button><button class="chip" data-rd="6000">Medium · 6 km</button><button class="chip" data-rd="12000">Far · 12 km</button><button class="chip" data-rd="0">Max · whole map</button></div></div>
+    <div id="pCampInfo" class="small hidden" style="margin-top:10px"></div>
     <div id="pPl" class="hidden"><div class="eyebrow" style="margin-top:14px">Players in your room</div><div id="pPlList"></div></div>
     <div id="pSwap" class="hidden"><div class="eyebrow" style="margin-top:14px">Swap car</div><div id="pCars"></div></div>
   </div>
@@ -5227,6 +5257,7 @@ const jobUi = (() => { const d = document.createElement('div'); d.style.cssText 
 function jobStart(Q) { if (REST.job) return; REST.job = { S: Q, earned: 0, done: 0, served: 0, no: 100 + ((Math.random() * 800) | 0), order: null, nextT: S.time + 1.2, cd: 0 };
   showMsg('Shift started at ' + Q.name + ' · make each order in the kitchen, then serve it at the pass'); beep(660, 0.1, 0.1); setTimeout(() => beep(990, 0.14, 0.1), 130); if (ROOM && ROOM.onEnter) ROOM.onEnter(); }
 function jobEnd(why) { const J = REST.job; if (!J) return; REST.job = null; jobUi.style.display = 'none';
+  if (why === 'done') campEv('job', J.served);
   if (why === 'done') { const bonus = J.served === 6 ? 60 : 0; if (bonus) { addMoney(bonus); J.earned += bonus; } showMsg('Shift over at ' + J.S.name + ' · ' + J.served + ' of 6 served · you made $' + J.earned + (bonus ? ' (with a $60 perfect-shift bonus)' : '')); beep(784, 0.12, 0.12); setTimeout(() => beep(1175, 0.3, 0.12), 150); }
   else showMsg(why === 'left' ? 'You left your shift at ' + J.S.name + ' · you made $' + J.earned : 'Clocked out · you made $' + J.earned);
   if (ROOM && ROOM.rest === J.S && ROOM.onEnter) ROOM.onEnter(); }
@@ -7296,7 +7327,7 @@ class Car {
       this.vy -= GRAV * dt; this.y += this.vy * dt; this.air += dt;
       if (this.y <= g) {
         const vImp = -this.vy;
-        this.lastAir = this.air; if (this.isPlayer && this.air > 1 && S.mode === 'sandbox') addMoney(Math.round(this.air * 40), 'Air time ' + this.air.toFixed(1) + ' s');
+        this.lastAir = this.air; if (this.isPlayer && this.air > 1) campEv('air', this.air); if (this.isPlayer && this.air > 1 && S.mode === 'sandbox') addMoney(Math.round(this.air * 40), 'Air time ' + this.air.toFixed(1) + ' s');
         this.y = g; this.onGround = true;
         const mis = Math.abs(this.pitch - this.pitchTarget());
         if (this.air > 0.05) {
@@ -7588,7 +7619,7 @@ function flyStep(c, dt) {
       if (water) { endFly(c, true); c.vel.set(vx, vz); c.vy = vy; c.onGround = false; c.air = 0; showMsg('Splash landing!'); SKYQ = -1e9; return; }
       if (vy < -11 || Math.abs(F.bank) > 0.45 || F.p < -0.3) { flyCrash(c, 'Crash landing! Back to a car'); SKYQ = -1e9; return; }
       F.ground = true; F.hold = undefined; if (F.kind === 2) setPlaneKind(c, 0, true); F.p = clamp(F.p, 0, 0.16); c.impact = Math.max(c.impact, -vy * 0.6);
-      if (F.air > 4) { const soft = vy > -4; const al = F.kind === 7; showMsg(soft ? (al ? 'Butter landing! The passengers clap' : 'Butter landing!') : 'Landed'); if (S.mode === 'sandbox') addMoney((soft ? 300 : 120) * (al ? 2 : 1), soft ? 'Smooth landing' : 'Landing'); }
+      if (F.air > 4) { const soft = vy > -4; if (c === player) campEv('land', soft ? 1 : 0); const al = F.kind === 7; showMsg(soft ? (al ? 'Butter landing! The passengers clap' : 'Butter landing!') : 'Landed'); if (S.mode === 'sandbox') addMoney((soft ? 300 : 120) * (al ? 2 : 1), soft ? 'Smooth landing' : 'Landing'); }
       vy = 0;
     }
   }
@@ -7619,7 +7650,7 @@ function blowUp(c) {
   if (c.army) { setWanted(Math.max(S.wanted, 6) + 1, 'Army tank destroyed'); addMoney(1350, 'Army tank destroyed'); }
   else if (c.cop) { c.cop.knocked = true; setWanted(Math.max(S.wanted, 2) + 1, 'Police car destroyed'); }
   else { if (S.wanted < 2 && witness(c.pos.x, c.pos.y, 2)) setWanted(2, 'Car destroyed'); }
-  addMoney(150, 'Car destroyed'); GUN.wrecks.push(c);
+  campEv('wreck'); addMoney(150, 'Car destroyed'); GUN.wrecks.push(c);
 }
 function fireGuns(c, dt) {
   GUN.t -= dt; if (!c.fly || !c.input.fire || GUN.t > 0) return; GUN.t = 1 / 14;
@@ -8853,11 +8884,42 @@ function startRace() { if (S.track === 1 && !S.online && DIRT.ok) return startDi
   }
   $('center').textContent = ''; showHUD(true);
 }
+/* ================= v0.56 Campaign: 20 missions in 5 chapters, saved on this device (localStorage rv_camp) =================
+   The owner can open their campaign to friends: a room on the public relays (like Free Play, no host server) on the topic camp/CODE.
+   CODE is made from a secret that never leaves this device plus today's date, so it changes every day at midnight; "New code now" makes
+   a new secret. Who can join: Private (code only), Public (listed in every player's Campaign menu) or Closed (nobody new).
+   Everyone in the room plays the owner's current mission; with "Friends can finish missions" on, a friend who does it moves the owner's
+   campaign on too. Each player gets the cash on their own device. */
+const CAMP_CH = ['Fresh Plates', 'Making Noise', 'Wings', 'Heat', 'Valley Legend'];
+const spdTxt = mph => S.units === 'mph' ? mph + ' mph' : Math.round(mph * 1.609) + ' km/h';
+const CAMP_M = [
+  { ch: 0, k: 'speed', v: 53.6, pay: 500, t: 'Open it up', txt: () => 'Hit ' + spdTxt(120) + ' in a car' },
+  { ch: 0, k: 'run', a: /^Stunt park/, b: /Maple Hollow/, pay: 800, t: 'First delivery', txt: () => 'Race from Stunt park to Maple Hollow before the clock runs out' },
+  { ch: 0, k: 'air', v: 3, pay: 700, t: 'Hang time', txt: () => 'Stay in the air for 3 seconds in one jump (Stunt park has ramps)' },
+  { ch: 0, k: 'job', v: 4, hint: /Pit Stop Diner/, pay: 900, t: 'Pay the rent', txt: () => 'Work a whole shift at a restaurant and serve at least 4 orders (Pit Stop Diner, or any restaurant on the map)' },
+  { ch: 1, k: 'dirt', v: 3, hint: /Dirt Rally track/, pay: 1200, t: 'Mud in your teeth', txt: () => 'Finish the Dirt Rally in the top 3 (drive to the start line, press ' + KY('J', 'L3', 'J') + ')' },
+  { ch: 1, k: 'stars', v: 3, pay: 800, t: 'Make some noise', txt: () => 'Get 3 wanted stars' },
+  { ch: 1, k: 'escape', v: 3, pay: 1500, t: 'Vanish', txt: () => 'Get 3 or more stars, then lose the police (getting busted does not count)' },
+  { ch: 1, k: 'derby', v: 1, hint: /Scrapyard Bowl/, pay: 2000, t: 'Last car running', txt: () => 'Win a Demolition Derby at the Scrapyard Bowl (drive in, press ' + KY('J', 'L3', 'J') + ')' },
+  { ch: 2, k: 'reach', at: /Eagle Island Airfield/, fly: 1, r: 260, pay: 1500, t: 'Island hop', txt: () => 'Fly to Eagle Island Airfield (' + KY('F', 'X', 'FLY') + ' turns your car into a plane)' },
+  { ch: 2, k: 'alt', v: 1500, pay: 1200, t: 'Thin air', txt: () => 'Climb to ' + (S.units === 'mph' ? '5,000 feet' : '1,500 m') + ' in a plane' },
+  { ch: 2, k: 'plane', v: 7, pay: 1500, t: 'Captain speaking', txt: () => 'Fly the Skyliner airliner (' + KY('V', 'Y in the air', 'TYPE') + ' changes the plane)' },
+  { ch: 2, k: 'land', at: /Valley International Airport/, r: 1400, pay: 2500, t: 'Wheels down', txt: () => 'Make a smooth landing at Valley International Airport' },
+  { ch: 3, k: 'tank', hint: /Fort Redline/, pay: 1500, t: 'Borrowed armour', txt: () => 'Take a tank from Fort Redline military base' },
+  { ch: 3, k: 'wreck', v: 5, pay: 1800, t: 'Scrap metal', txt: () => 'Destroy 5 cars' },
+  { ch: 3, k: 'hold', v: 5, s: 45, pay: 3000, t: 'Most wanted', txt: () => 'Keep 5 or more wanted stars for 45 seconds' },
+  { ch: 3, k: 'escape', v: 5, pay: 4000, t: 'Ghost', txt: () => 'Get 5 or more stars, then lose the police' },
+  { ch: 4, k: 'isl', v: 3, hint: /Grand Tour start/, pay: 3000, t: 'Grand Tour', txt: () => 'Finish the Grand Tour on Eagle Island in the top 3 (start line, press ' + KY('J', 'L3', 'J') + ')' },
+  { ch: 4, k: 'home', pay: 2500, t: 'Put down roots', txt: () => 'Own a home: buy a house (walk to its door, ' + KY('E', 'Y', 'E') + ') or an estate (green pins on the map)' },
+  { ch: 4, k: 'run', a: /Valley City Hall/, b: /Valley General Hospital/, pay: 4000, t: 'Cross town', txt: () => 'Race from Valley City Hall to Valley General Hospital before the clock runs out' },
+  { ch: 4, k: 'derby', v: 1, ko: 3, hint: /Scrapyard Bowl/, pay: 10000, t: 'Valley Legend', txt: () => 'Win a Demolition Derby with 3 or more knock-outs' },
+];
+const CAMP = { on: false, d: null, st: null, doneT: 0, doneTxt: '', beam: null, last: '', claim: 0, paid: new Set(), lastPos: null, list: new Map(), links: [], listT: 0, listOn: false, beaconT: 0, arm: 0, statusTxt: '', statusBad: false, busy: false };
 let TELEPORTS = [], TELEPORTS_RUNWAY = null;
 function startSandbox() { dirtEnd(true); derbyEnd(true); islEnd(true); huntClear(); S.vhp = 100; if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
-  clearCars(); S.mode = 'sandbox'; walls.visible = false; S.state = 'sandbox'; S.camSnap = true; S.bestAir = 0; S.topSpeed = 0; S.tp = 0;
+  clearCars(); S.mode = 'sandbox'; walls.visible = false; S.state = 'sandbox'; S.camSnap = true; S.bestAir = 0; S.topSpeed = 0; S.tp = 0; CAMP.on = S.pickMode === 'campaign'; CAMP.st = null; CAMP.doneT = 0; CAMP.lastPos = null; CAMP.last = ''; campBeam(null);
   player = makePlayer(); cars.push(player);
-  if (S.online) { const k = Net.kind === 'free' ? (Math.random() * 16) | 0 : mySlot(); player.placeAt(520 - (k >> 1) * 9, -30 + (k % 2 ? -4 : 4) + (k >> 1) * 0, Math.PI / 2); }
+  if (S.online) { const k = (Net.kind === 'free' || Net.kind === 'camp') ? (Math.random() * 16) | 0 : mySlot(); player.placeAt(520 - (k >> 1) * 9, -30 + (k % 2 ? -4 : 4) + (k >> 1) * 0, Math.PI / 2); }
   else player.placeAt(520, -30, Math.PI / 2);
   for (const c of cones) { c.x = c.ox; c.z = c.oz; c.y = 0; c.vx = c.vz = c.vy = 0; c.rx = c.rz = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.set(0, 0, 0); coneSet(c); }
   showHUD(true); $('center').textContent = '';
@@ -8910,13 +8972,13 @@ function showResults() {
   if (S.online && !Net.isHost) $('rEyebrow').textContent = 'Chequered flag · waiting for the host';
   $('results').classList.remove('hidden'); showHUD(false);
 }
-function toMenu() { if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
+function toMenu() { CAMP.on = false; campBeam(null); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
   S.state = 'menu'; S.mode = 'race'; walls.visible = true;
   for (const id of ['results', 'pause', 'bigmapWrap']) $(id).classList.add('hidden');
   showHUD(false); $('menu').classList.remove('hidden');
   spawnMenuCar(); lamps.forEach(l => { l.material.emissive.setHex(0); l.material.emissiveIntensity = 0; });
   for (const r of remotes.values()) r.car.dispose(); remotes.clear();
-  if (S.online) { S.pickMode = 'online'; buildMenu(); }
+  if (S.online) { S.pickMode = Net.kind === 'camp' ? 'campaign' : 'online'; buildMenu(); }
 }
 // free roam: swap to another car on the spot from the pause menu
 function buildSwap() {
@@ -8938,6 +9000,7 @@ function swapCar(i) {
   S.camSnap = true; pause(false); showMsg(SPECS[i].name);
 }
 function pause(on) {
+  $('pCamp').classList.toggle('hidden', !(CAMP.on && !S.online)); campPauseInfo();
   $('pRestart').classList.toggle('hidden', S.online); $('pLobby').classList.toggle('hidden', !(S.online && Net.isHost)); pauseKickUI(); $('pMenu').textContent = S.online ? 'Leave room' : 'Main menu';
   if (on) { S.prevState = S.state; S.state = 'paused'; $('pause').classList.remove('hidden'); buildSwap(); if (audio) audio.ctx.suspend(); }
   else { S.state = S.prevState; $('pause').classList.add('hidden'); if (audio) audio.ctx.resume(); }
@@ -8953,6 +9016,7 @@ function showMsg(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1
 // v0.51.2: the bar at the very top of the menu. Race and sandbox: the start button. Online before you are in a room: the same button makes a room.
 // In a room: the host's start buttons, or for a guest the wait line and the join button.
 function topBar() {
+  if (S.pickMode === 'campaign') { const i = CAMP.d ? CAMP.d.i : 0; $('start').textContent = Net.kind === 'camp' ? 'Back into the campaign' : Net.on ? 'Leave your room first' : i >= CAMP_M.length ? 'Free roam · campaign done' : i ? 'Continue · mission ' + (i + 1) : 'Start campaign'; $('start').classList.remove('hidden'); $('lTop').classList.add('hidden'); return; }
   const onl = S.pickMode === 'online', room = onl && Net.on;
   $('start').textContent = onl ? 'Create a room' : S.pickMode === 'sandbox' ? (GOALS.i < 3 ? 'Play · first drive' : 'Enter sandbox') : 'Start race';
   $('start').classList.toggle('hidden', room); $('lTop').classList.toggle('hidden', !room);
@@ -8970,7 +9034,7 @@ function buildMenu() {
   document.querySelectorAll('#lapsel .chip').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.n === S.lapsPref); b.onclick = () => { S.lapsPref = +b.dataset.n; saveSet(); buildMenu(); }; });
   document.querySelectorAll('[data-fv]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.fv === S.footFP); b.onclick = () => { S.footFP = +b.dataset.fv; saveSet(); buildMenu(); }; });
   document.querySelectorAll('[data-tr]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.tr === S.track); b.onclick = () => { S.track = +b.dataset.tr; saveSet(); buildMenu(); }; });
-  $('trackRow').classList.toggle('hidden', S.pickMode !== 'race');
+  $('trackRow').classList.toggle('hidden', S.pickMode !== 'race'); $('campBox').classList.toggle('hidden', S.pickMode !== 'campaign'); $('mCamp').setAttribute('aria-pressed', S.pickMode === 'campaign');
   document.querySelectorAll('[data-vol]').forEach(r => { const i = +r.dataset.vol; r.querySelectorAll('[data-v]').forEach(b => { b.setAttribute('aria-pressed', Math.abs(+b.dataset.v - S.vol[i]) < 0.01); b.onclick = () => { S.vol[i] = +b.dataset.v; if (S.muted && S.vol[i] > 0) S.muted = false; saveSet(); initAudio(); applyVol(); setTimeout(() => { if (i === 2) sndPlay('rifle', 1); else if (i === 1) burst(170, 1.2, 0.5, 0.6, 'lowpass', audio && audio.bEng); else beep(660); }, 60); buildMenu(); }; }); });
   document.querySelectorAll('[data-hp]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.hp === S.hpSize); b.onclick = () => { S.hpSize = +b.dataset.hp; saveSet(); buildMenu(); }; });
   document.querySelectorAll('[data-rd]').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.rd === S.rdist); b.onclick = () => { S.rdist = +b.dataset.rd; saveSet(); applyRD(); buildMenu(); }; });
@@ -8980,11 +9044,12 @@ function buildMenu() {
   $('mRace').setAttribute('aria-pressed', S.pickMode === 'race'); $('mSand').setAttribute('aria-pressed', S.pickMode === 'sandbox'); $('mOnl').setAttribute('aria-pressed', S.pickMode === 'online' && Net.kind !== 'free'); $('mFree').setAttribute('aria-pressed', Net.kind === 'free');
   topBar(); $('online').classList.toggle('hidden', S.pickMode !== 'online');
   if (document.activeElement !== $('oName')) $('oName').value = S.name;
-  lobbyUI();
+  lobbyUI(); campUI();
 }
 $('mRace').onclick = () => { S.pickMode = 'race'; buildMenu(); };
 $('mSand').onclick = () => { if (Net.on) return; S.pickMode = 'sandbox'; buildMenu(); };
 $('mOnl').onclick = () => { S.pickMode = 'online'; buildMenu(); };
+$('mCamp').onclick = () => { if (Net.on && Net.kind !== 'camp') { S.pickMode = 'online'; buildMenu(); setOStatus('Leave your room first, then pick Campaign.', true); return; } S.pickMode = 'campaign'; buildMenu(); }; // v0.56
 // v0.50 Free Play: one tap and you're in the public open world
 $('mFree').onclick = () => {
   S.pickMode = 'online'; buildMenu();
@@ -9013,7 +9078,7 @@ function leaveRoom() { Net.cleanup(); S.online = false; S.sessId = -1; S.lateRac
 $('lLeave').onclick = leaveRoom;
 $('pLobby').onclick = () => { $('pause').classList.add('hidden'); if (audio) audio.ctx.resume(); hostStart('lobby'); };
 $('rRoam').onclick = () => hostStart('roam');
-$('start').onclick = () => { if (S.pickMode === 'online') { $('oCreate').click(); return; } initAudio(); S.online = false; S.pickMode === 'sandbox' ? startSandbox() : startRace(); };
+$('start').onclick = () => { if (S.pickMode === 'campaign') { if (Net.kind === 'camp') { S.sessId = -1; netApplySession(); return; } if (Net.on) return; initAudio(); S.online = false; startSandbox(); return; } if (S.pickMode === 'online') { $('oCreate').click(); return; } initAudio(); S.online = false; S.pickMode === 'sandbox' ? startSandbox() : startRace(); };
 $('pResume').onclick = () => pause(false);
 // v0.22 settings and reviews open as their own screens (from the title menu or the pause menu)
 const OVS = ['setWrap', 'revWrap'];
@@ -9072,6 +9137,7 @@ function drawMap() {
     shopIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340, ins = x > 14 && y > 14 && x < 326 && y < 326; return [clamp(x, 14, 326), clamp(y, 14, 326), ins ? 11 : 8]; });
     estIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340; return x > 10 && y > 10 && x < 330 && y < 330 ? [x, y, 10] : null; }, null); // v0.41
     restIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340; return x > 10 && y > 10 && x < 330 && y < 330 ? [x, y, 9] : null; }, null); // v0.43
+    campMiniPin(mctx, me); // v0.56
     if (me.foot) { const x = 170 + (player.pos.x - me.x) / MINI * 340, y = 170 + (player.pos.y - me.z) / MINI * 340; if (x > 6 && y > 6 && x < 334 && y < 334) { mctx.beginPath(); mctx.arc(x, y, 7, 0, 7); mctx.fillStyle = '#' + player.color.toString(16).padStart(6, '0'); mctx.fill(); mctx.lineWidth = 3; mctx.strokeStyle = '#0b0c10'; mctx.stroke(); } }
     drawArrow(mctx, 170, 170, me.h, 13);
     return;
@@ -9123,6 +9189,7 @@ function drawBigMap() {
   estIcons(bctx, s => { const [x, y] = w2m(s.x, s.z); return [x, y, 12]; }, items); // v0.41
   restIcons(bctx, s => { const [x, y] = w2m(s.x, s.z); return [x, y, 11]; }, items); // v0.43
   if (typeof LIFE !== 'undefined') for (const s of LIFE.shops) { const [x, y] = w2m(s.x, s.z), gun = s.kind === 'gun', sp = s.kind === 'meat' || s.kind === 'pawn'; items.push({ x, y, n: s.name, p: gun ? 1 : 0, c: s.kind === 'meat' ? '#ffc2b8' : gun || sp ? '#b8ffc6' : '#fff1b8', f: F2, r: 13 }); }
+  campBigPin(bctx, w2m, items); // v0.56
   const placed = items.filter(it => !it.q).map(it => [it.x - it.r - 1, it.y - it.r - 1, it.r * 2 + 2, it.r * 2 + 2]); // no name may cover a dot either (the small boat dots give way to a name)
   const busy = a => { if (a[0] < 2 || a[1] < 2 || a[0] + a[2] > 1022 || a[1] + a[3] > 1022) return true; for (const b of placed) if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) return true; return false; };
   const text = (it, lx, ly) => { bctx.font = it.f; bctx.textAlign = 'start'; bctx.textBaseline = 'alphabetic'; bctx.lineWidth = 5; bctx.strokeStyle = 'rgba(0,0,0,.6)'; bctx.strokeText(it.n, lx, ly); bctx.fillStyle = it.c; bctx.fillText(it.n, lx, ly); };
@@ -9926,7 +9993,7 @@ function derbyKO(D) { const R = DERBY, c = D.car; if (D.out) return; D.out = tru
 function derbyFinish(byTime) { const R = DERBY; if (R.done) return; R.done = true; R.doneT = S.time; R.hold = false; { const ce = document.getElementById('center'); if (ce && /^[123]$|SMASH/.test(ce.textContent)) ce.textContent = ''; }
   R.list.filter(o => !o.out).sort((a, b) => b.hp - a.hp).forEach((o, i) => o.place = i + 1);
   const me = R.list.find(o => o.me); if (!me) return; const pl = me.place, n = R.list.length, ord = k => k + ({ 1: 'st', 2: 'nd', 3: 'rd' }[k] || 'th');
-  const pay = [0, 2500, 1000, 500][pl] || 150, ko = R.kos * 200, tot = pay + ko; addMoney(tot, 'Demolition Derby · ' + ord(pl));
+  const pay = [0, 2500, 1000, 500][pl] || 150, ko = R.kos * 200, tot = pay + ko; addMoney(tot, 'Demolition Derby · ' + ord(pl)); campEv('derby', pl, R.kos);
   const title = pl === 1 ? 'YOU WIN!' : me.out ? 'WRECKED' : byTime ? 'TIME UP' : 'DERBY OVER', sub = (pl === 1 ? (byTime ? 'Most points left when time ran out' : 'Last car running') : ord(pl) + ' of ' + n) + ' · ' + R.kos + ' knock-out' + (R.kos === 1 ? '' : 's');
   const rows = [...R.list].sort((a, b) => a.place - b.place).map(o => `<div style="display:flex;justify-content:space-between;gap:18px;font-size:13px;color:${o.me ? '#ffd23a' : '#cfd3da'}"><span>${ord(o.place)} · ${o.name}</span><span>${o.out ? 'out' : Math.round(o.hp) + ' pts'}</span></div>`).join('');
   const d = derbyCard(); d.innerHTML = `<div style="font:900 32px 'Chakra Petch',system-ui,sans-serif;letter-spacing:1px;color:${pl === 1 ? '#ffd23a' : '#ff6a3c'}">${title}</div><div style="opacity:.85">${sub}</div>`
@@ -10050,7 +10117,7 @@ function updateDirt(dt) {
     if (on) { R.off = 0; R.onI = R.me.i; } else if ((R.off = (R.off || 0) + dt) > 0.9) { R.off = 0; const P = DIRT.path, i = R.onI ?? R.me.i, p = P.pts[i], t = P.tang[i]; dirtPut(player, p.x, p.z, Math.atan2(t.x, t.z), i); R.me.i = i; S.camSnap = true; showMsg('Off the track · back on it'); beep(520, 0.12, 0.1); } }
   if (dirtQ(player.pos.x, player.pos.y) && DQ.d < 120) R.away = 0; else { R.away = (R.away || 0) + dt; if (R.away > 6) { dirtEnd(); return; } }
   const list = dirtRacers(), place = list.indexOf(R.me) + 1;
-  if (R.me.fin && !R.done) { R.done = true; const pay = [600, 300, 150][place - 1] || 60; addMoney(pay, 'Dirt Rally · ' + (['1st', '2nd', '3rd'][place - 1] || place + 'th')); $('center').textContent = ['1ST', '2ND', '3RD'][place - 1] || (place + 'TH'); beep(1200, 0.4, 0.2); setTimeout(() => { if (['1ST', '2ND', '3RD'].includes($('center').textContent) || /TH$/.test($('center').textContent)) $('center').textContent = ''; }, 3000); R.endAt = S.time + 25; }
+  if (R.me.fin && !R.done) { R.done = true; const pay = [600, 300, 150][place - 1] || 60; campEv('dirt', place); addMoney(pay, 'Dirt Rally · ' + (['1st', '2nd', '3rd'][place - 1] || place + 'th')); $('center').textContent = ['1ST', '2ND', '3RD'][place - 1] || (place + 'TH'); beep(1200, 0.4, 0.2); setTimeout(() => { if (['1ST', '2ND', '3RD'].includes($('center').textContent) || /TH$/.test($('center').textContent)) $('center').textContent = ''; }, 3000); R.endAt = S.time + 25; }
   if (R.done && S.time > R.endAt) { dirtEnd(true); return; }
   dirtHud.innerHTML = R.hold ? `<span style="color:#ff9a3c">DIRT RALLY</span> · ${R.laps} lap${R.laps > 1 ? 's' : ''}<br><small style="opacity:.8">Get ready… J to leave</small>` : R.done ? `<span style="color:#ff9a3c">FINISHED ${place}/${list.length}</span> · ${fmtT(R.me.finT)}<br><small style="opacity:.8">J to close</small>` : `LAP ${Math.min(R.me.lap, R.laps)}/${R.laps} · P${place}/${list.length} · ${fmtT(R.t)}<br><small style="opacity:.75">Checkpoint ${Math.max(0, R.me.cp - 1)}/7</small>`;
   dirtBoard.style.display = list.length > 1 ? 'block' : 'none';
@@ -10102,7 +10169,7 @@ function islRaceUpdate(dt) { const I = ISL, R = I.race, T = I.track;
   // off the track for a moment: back onto it where you left (same rule as the rally)
   if (!R.hold && !R.me.fin) { if (R.me.d < T.hw + 9) { R.off = 0; R.onI = R.me.i; } else if ((R.off += dt) > 1.6) { R.off = 0; const i = R.onI ?? R.me.i, p = T.pts[i], t = T.tang[i]; player.placeAt(p.x, p.z, Math.atan2(t.x, t.z)); R.me.i = i; S.camSnap = true; showMsg('Off the track · back on it'); beep(520, 0.12, 0.1); } }
   const list = [R.me, ...I.ai.map(c => c.isl)].sort((a, b) => (a.fin !== b.fin ? (a.fin ? -1 : 1) : a.fin ? a.finT - b.finT : b.prog - a.prog)), place = list.indexOf(R.me) + 1;
-  if (R.me.fin && !R.done) { R.done = true; const pay = [1500, 800, 400][place - 1] || 150; addMoney(pay, 'Grand Tour · ' + (['1st', '2nd', '3rd'][place - 1] || place + 'th')); $('center').textContent = ['1ST', '2ND', '3RD'][place - 1] || (place + 'TH'); beep(1200, 0.4, 0.2); setTimeout(() => { if (/^(1ST|2ND|3RD|\dTH)$/.test($('center').textContent)) $('center').textContent = ''; }, 3000); R.endAt = S.time + 25; }
+  if (R.me.fin && !R.done) { R.done = true; const pay = [1500, 800, 400][place - 1] || 150; campEv('isl', place); addMoney(pay, 'Grand Tour · ' + (['1st', '2nd', '3rd'][place - 1] || place + 'th')); $('center').textContent = ['1ST', '2ND', '3RD'][place - 1] || (place + 'TH'); beep(1200, 0.4, 0.2); setTimeout(() => { if (/^(1ST|2ND|3RD|\dTH)$/.test($('center').textContent)) $('center').textContent = ''; }, 3000); R.endAt = S.time + 25; }
   if (R.done && S.time > R.endAt) { islEnd(true); return; }
   const km = (clamp(R.me.prog, 0, T.N) * T.step / 1000).toFixed(1), tot = (T.len / 1000).toFixed(1);
   dirtHud.style.display = 'block'; dirtHud.innerHTML = R.hold ? '<span style="color:#ff9a3c">GRAND TOUR</span> · one lap, ' + tot + ' km<br><small style="opacity:.8">Get ready… J to leave</small>' : R.done ? `<span style="color:#ff9a3c">FINISHED ${place}/${list.length}</span> · ${fmtT(R.me.finT)}<br><small style="opacity:.8">J to close</small>` : `P${place}/${list.length} · ${fmtT(R.t)}<br><small style="opacity:.75">${km} / ${tot} km · checkpoint ${R.me.cp}/7</small>`;
@@ -11438,7 +11505,7 @@ function updateBreakables(dt, px, pz) {
 }
 // ---- smarter police: ram you, block the road ahead, jump out and run after you, shoot back at 3 stars, arrest you ----
 function copTracer(x0, y0, z0, x1, y1, z1) { const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)]), line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xa8d8ff, transparent: true, opacity: 0.9 })); scene.add(line); LIFE.tracers.push({ line, t: 0.12 }); }
-function busted() { const fine = Math.round(MONEY * 0.25); addMoney(-fine, 'BUSTED'); S.wanted = 0; S.wantedT = 0; LIFE.rob = null; if (FOOT.rag) ragEnd(footRig, FOOT, true); if (FOOT.on && !FOOT.ride && !FOOT.inside) sendToJail(); }
+function busted() { campEv('bust'); const fine = Math.round(MONEY * 0.25); addMoney(-fine, 'BUSTED'); S.wanted = 0; S.wantedT = 0; LIFE.rob = null; if (FOOT.rag) ragEnd(footRig, FOOT, true); if (FOOT.on && !FOOT.ride && !FOOT.inside) sendToJail(); }
 function copOfficerOut(c) { const rig = makeRig(0x1c3f94, 0x14213d, [0xc99a78, 0x8d5a3b, 0xf1c9a5][(Math.random() * 3) | 0], 0x111111); rig.root.visible = true; const { rx, rz } = c.frame(); const st = { x: c.pos.x - rx * (c.hw + 0.8), z: c.pos.y - rz * (c.hw + 0.8), y: 0, h: c.h, spd: 0, phase: 0, ground: true, lean: 0, gunOut: true, aim: false }; st.y = groundAt(st.x, st.z); c.cop.off = { rig, st, close: 0, shotT: S.time + 1 }; c.m.driver.forEach(m => m.visible = false); }
 function copOfficerIn(c) { const o = c.cop.off; if (!o) return; dropRig(o.rig, o.st); c.cop.off = null; if (!c.cop.knocked) c.m.driver.forEach(m => m.visible = true); }
 function spawnRoadblock() {
@@ -11837,6 +11904,7 @@ function goalDraw(txt, pay, p, done) { const el = GOALS.el || (GOALS.el = $('goa
   if (key !== GOALS.last) { GOALS.last = key; $('goalN').textContent = done ? 'Done' : 'Goal ' + (GOALS.i + 1) + ' of ' + GOALS.list.length; $('goalT').textContent = txt; $('goalP').textContent = pay ? '+$' + pay.toLocaleString() : ''; el.classList.toggle('done', !!done); }
   $('goalB').style.width = Math.round(clamp(p, 0, 1) * 100) + '%'; }
 function updateGoals(dt) { const el = GOALS.el || (GOALS.el = $('goal')); if (!el) return;
+  if (CAMP.on) { campUpdate(dt); return; } // v0.56
   const G = GOALS.list[GOALS.i], show = !!G && !SPEC.on && player && (S.state === 'sandbox' || S.state === 'race' || S.state === 'finished' || S.state === 'countdown') && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear; // v0.55: the derby board sits where the goal card is
   if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
   if (!G || !player || SPEC.on) return;
@@ -11865,7 +11933,7 @@ function updateHUD() {
   } else {
     board.classList.add('hidden');
     S.topSpeed = Math.max(S.topSpeed || 0, v);
-    $('modeTag').textContent = S.online ? (Net.kind === 'free' ? `Free Play · ${remotes.size + 1} driving` : `Online · room ${Net.code} · ${remotes.size + 1} driving`) : 'Sandbox · open world';
+    $('modeTag').textContent = S.online ? (Net.kind === 'camp' ? `Campaign · code ${Net.code} · ${remotes.size + 1} playing` : Net.kind === 'free' ? `Free Play · ${remotes.size + 1} driving` : `Online · room ${Net.code} · ${remotes.size + 1} driving`) : CAMP.on ? 'Campaign · ' + (CAMP.d.i < CAMP_M.length ? 'mission ' + (CAMP.d.i + 1) + ' of ' + CAMP_M.length : 'complete') : 'Sandbox · open world';
     $('posBig').innerHTML = `${S.topSpeed}<small> top</small>`; $('lapLn').textContent = `Alt ${Math.round(c.y)} m` + (c.fly && c.fly.hold !== undefined ? ' · HOVER ' + Math.round(c.fly.hold) : '');
     $('tLap').textContent = c.onGround ? '–' : c.air.toFixed(1) + 's'; $('tBest').textContent = (S.bestAir || 0).toFixed(1) + 's';
     $('tTot').textContent = c.inWater || c.spec.boat ? 'Water' : FL.on && flPaved(c.pos.x, c.pos.y) ? flPaved(c.pos.x, c.pos.y) : c.surfaceRoad() ? 'Tarmac' : dirtQ(c.pos.x, c.pos.y) && DQ.d < DIRT.HW + 1 ? 'Dirt' : (c.y > 170 ? 'Rock' : 'Grass');
@@ -11994,7 +12062,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.55.1';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -12193,15 +12261,15 @@ const Net = {
   now() { return Date.now() + this.offset; },
   okSt(id, st) { return !(this.ban.has(id) || (st && typeof st.pid === 'string' && this.ban.has(st.pid))); },
   kickId(x) { // host: kick a player by connection id or player id; they can't come back to this room
-    if (!(this.isHost || this.kind === 'free') || !x) return false; let hit = false;
+    if (!(this.isHost || this.kind === 'free' || this.campOwner) || !x) return false; let hit = false;
     for (const [id, p] of [...this.players]) if (id === x || (p.st && p.st.pid === x)) {
       hit = true; this.ban.add(id); if (p.st && typeof p.st.pid === 'string') this.ban.add(p.st.pid); this.players.delete(id);
       const c = this.conns.get(id); if (c) setTimeout(() => { try { c.close(); } catch (e) {} }, 700); }
-    if (hit) { this.send(true); lobbyUI(); } return hit;
+    if (hit) { if (this.relay && this.relay.crew) this.relay.crew = this.relay.crew.filter(c => !this.ban.has(c)); this.send(true); lobbyUI(); } return hit;
   },
   onKick(list) { // player: the host's kick list
     this.ban = new Set(list.filter(x => typeof x === 'string').slice(0, 64));
-    if (this.ban.has(LIVE.pid) || (this.myId && this.ban.has(this.myId))) { netLost('The host removed you from the room.'); return true; }
+    if (this.ban.has(LIVE.pid) || (this.myId && this.ban.has(this.myId))) { netLost(this.kind === 'camp' ? 'The campaign owner removed you.' : 'The host removed you from the room.'); return true; }
     for (const [id, p] of [...this.players]) if (!this.okSt(id, p.st)) this.players.delete(id);
     return false;
   },
@@ -12322,9 +12390,10 @@ const Net = {
   send(force) {
     const st = this.local; if (!st) return;
     const relayNow = force || (this.relayTick = ((this.relayTick | 0) + 1) % 2) === 0; // relays allow ~10 messages a second, so send every other tick (7.5 a second)
-    if (this.kind === 'free') { const R = this.relay; if (!R || !R.topic) return; const tn = performance.now(); if (!force && tn - R.tick < 190) return; R.tick = tn; // about 5 a second (by the clock, so a slow machine still sends every tick)
+    if (this.kind === 'free' || this.kind === 'camp') { const R = this.relay; if (!R || !R.topic) return; const tn = performance.now(); if (!force && tn - R.tick < 190) return; R.tick = tn; // about 5 a second (by the clock, so a slow machine still sends every tick)
       const now = performance.now(); for (const [id, p] of this.players) if (now - p.recv > 8000) this.players.delete(id);
-      const txt = JSON.stringify({ id: this.myId, q: ++R.q, st }); for (const l of R.links) if (l.open) l.pub(R.topic, txt); return; }
+      const txt = JSON.stringify({ id: this.myId, q: ++R.q, st }); for (const l of R.links) if (l.open) { l.pub(R.topic, txt); if (R.oldTopic && tn < R.oldT) l.pub(R.oldTopic, txt); }
+      if (this.campOwner) R.crew = R.crew.filter(id => tn - (R.heard.get(id) || 0) < 12000); return; }
     if (this.kind === 'relay' && !this.isHost) { if (!relayNow) return; const R = this.relay; if (R && R.link) R.link.pub(R.up, JSON.stringify({ id: this.myId, st })); return; }
     if (this.kind === 'room' && this.nroom) { const pr = { st, t: Date.now() }; if (this.isHost) { pr.host = true; pr.sess = this.sess; if (this.ban.size) pr.kick = [...this.ban]; } this.nroom.presence(pr).catch(() => {}); return; }
     if (this.isHost) {
@@ -12344,7 +12413,7 @@ const Net = {
     clearInterval(this.tick); relayClose();
     try { if (this.nroom) this.nroom.leave(); } catch (e) {}
     try { if (this.peer) this.peer.destroy(); } catch (e) {}
-    Object.assign(this, { on: false, isHost: false, code: '', kind: '', myId: '', hostId: '', offset: 0, offsetN: 0, sess: null, peer: null, conn: null, room: null, nroom: null, local: null });
+    Object.assign(this, { on: false, isHost: false, code: '', kind: '', myId: '', hostId: '', offset: 0, offsetN: 0, sess: null, campOwner: false, peer: null, conn: null, room: null, nroom: null, local: null });
     this.conns.clear(); this.players.clear(); this.ban = new Set();
   },
 };
@@ -12413,7 +12482,7 @@ function localState() {
     x: r2(c.pos.x), z: r2(c.pos.y), y: r2(c.y), h: r2(c.h), vx: r1(c.vel.x), vz: r1(c.vel.y), vy: r1(c.vy), f: r1(c.vF), w: r2(c.w), s: r2(c.steer),
     t: r2(c.input.t), b: r2(c.input.b), hb: c.input.hb ? 1 : 0, g: c.onGround ? 1 : 0, pi: r2(c.pitch), sl: r1(c.slip), wa: c.inWater ? 1 : 0, fl: c.fly ? r2(c.fly.bank) + (c.fly.bank >= 0 ? 0.001 : -0.001) : 0,
     pr: S.mode === 'race' ? Math.round(c.progress()) : 0, lap: c.lap, fin: c.finished ? 1 : 0, ft: c.finished ? r2(c.finishTime) : 0, bl: isFinite(c.bestLap) ? r2(c.bestLap) : 0,
-    ch: CHAT.out.some(e => Date.now() - e[2] < 20000) ? CHAT.out.filter(e => Date.now() - e[2] < 20000).map(e => [e[0], e[1]]) : 0, fo: FOOT.on && !FOOT.inside && !FOOT.ride ? [r2(FOOT.x), r2(FOOT.z), r2(FOOT.y), r2(FOOT.h), r1(FOOT.spd), FOOT.gunOut ? 1 : 0, FOOT.rag ? 1 : 0] : 0, hit: S.hitOut, bx: S.bx || 0, bb: S.bxBy || 0, pj: pjState(), rd: FOOT.ride || 0, pk: c.fly ? (c.fly.kind || 0) : 0, dr: dirtState(), da: dirtAIState(), nk: MIL.nkOut && Date.now() - MIL.nkOut[4] < 6000 ? MIL.nkOut.slice(0, 4) : 0, ex: BOOM.exOut.some(e => Date.now() - e[6] < 4000) ? BOOM.exOut.filter(e => Date.now() - e[6] < 4000).map(e => e[7] || e[8] ? [...e.slice(0, 6), e[7] || 0, e[8] || 0] : e.slice(0, 6)) : 0 };
+    ch: CHAT.out.some(e => Date.now() - e[2] < 20000) ? CHAT.out.filter(e => Date.now() - e[2] < 20000).map(e => [e[0], e[1]]) : 0, fo: FOOT.on && !FOOT.inside && !FOOT.ride ? [r2(FOOT.x), r2(FOOT.z), r2(FOOT.y), r2(FOOT.h), r1(FOOT.spd), FOOT.gunOut ? 1 : 0, FOOT.rag ? 1 : 0] : 0, hit: S.hitOut, bx: S.bx || 0, bb: S.bxBy || 0, pj: pjState(), rd: FOOT.ride || 0, pk: c.fly ? (c.fly.kind || 0) : 0, dr: dirtState(), da: dirtAIState(), nk: MIL.nkOut && Date.now() - MIL.nkOut[4] < 6000 ? MIL.nkOut.slice(0, 4) : 0, ex: BOOM.exOut.some(e => Date.now() - e[6] < 4000) ? BOOM.exOut.filter(e => Date.now() - e[6] < 4000).map(e => e[7] || e[8] ? [...e.slice(0, 6), e[7] || 0, e[8] || 0] : e.slice(0, 6)) : 0, cp: campNetState() };
 }
 /* ================= Chat for online rooms (v0.26): rides along in each player's state, so it works over direct links, the relay and the Claude room ================= */
 const CHAT = { seq: 0, out: [], seen: new Map(), open: false };
@@ -12449,18 +12518,287 @@ $('chatF').addEventListener('submit', e => { e.preventDefault(); chatSend($('cha
 $('chatIn').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chatOpen(false); } });
 $('chatIn').addEventListener('blur', () => { if (CHAT.open) setTimeout(() => { if (CHAT.open && document.activeElement !== $('chatIn') && !$('chat').matches(':hover')) chatOpen(false); }, 150); });
 for (const b of document.querySelectorAll('#chatQ button')) { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', e => { e.preventDefault(); chatSend(b.textContent); chatOpen(false); }); }
+// v0.56 campaign rooms: like Free Play (no host server, everyone publishes to one relay topic), but the owner decides who is in.
+// The owner lists its crew (cr) in its state; everyone ignores players who are not the owner or in that list.
+Net.camp = async function (code, owner) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) throw new Error('Campaign codes are 6 letters and numbers');
+  const myId = 'cp-' + Math.random().toString(36).slice(2, 12), T = c => RELAY_NS + 'camp/' + c;
+  const R = this.relay = { free: true, camp: true, myId, links: [], seen: new Map(), heard: new Map(), q: 0, tick: 0, topic: T(code), ownerId: owner ? myId : '', ownerSt: null, ownerT: performance.now(), crew: [] };
+  const onMsg = (topic, text) => {
+    if (Net.relay !== R || !topic.startsWith(RELAY_NS + 'camp/')) return;
+    let d; try { d = JSON.parse(text); } catch (e) { return; }
+    if (!d || typeof d.id !== 'string' || !d.id.startsWith('cp-') || d.id.length > 16 || d.id === myId) return;
+    const now = performance.now();
+    if (d.bye) { this.players.delete(d.id); R.heard.delete(d.id); if (!owner && d.id === R.ownerId) { if (this.kind === 'camp') netLost('The campaign owner left.'); } else lobbyUI(); return; }
+    if (typeof d.q !== 'number' || d.q <= (R.seen.get(d.id) || 0)) return; // the same packet from another relay
+    R.seen.set(d.id, d.q); R.heard.set(d.id, now);
+    const st = d.st && typeof d.st === 'object' ? d.st : null, cp = st && st.cp && typeof st.cp === 'object' ? st.cp : null;
+    if (!owner && cp && cp.o === 1 && (!R.ownerId || R.ownerId === d.id)) {
+      R.ownerId = d.id; R.ownerSt = cp; R.ownerT = now; if (this.kind === 'camp') this.hostId = d.id;
+      if (Array.isArray(cp.kick) && this.onKick(cp.kick)) return;
+      if (Array.isArray(cp.cr)) R.crew = cp.cr.filter(x => typeof x === 'string').slice(0, 8);
+      if (this.kind === 'camp' && typeof cp.c === 'string' && /^[A-Z0-9]{6}$/.test(cp.c) && cp.c !== this.code) campMove(cp.c);
+    }
+    if (!st || !this.okSt(d.id, st)) return;
+    if (owner) {
+      if (!R.crew.includes(d.id)) { if (CAMP.d.vis === 'closed' || R.crew.length >= CAMP.d.cap - 1) return; R.crew.push(d.id); if (this.kind === 'camp') showMsg(cleanName(st.n) + ' joined your campaign'); }
+    } else if (d.id !== R.ownerId && !R.crew.includes(d.id)) return;
+    const isNew = !this.players.has(d.id); this.players.set(d.id, { st, recv: now }); if (isNew) lobbyUI();
+  };
+  const lost = () => { R.links = R.links.filter(l => l.open); if (!R.links.length && Net.relay === R && this.kind === 'camp') netLost('Lost the connection to the campaign.'); };
+  const tries = RELAYS.map(url => mqttConnect(url, onMsg, lost).then(l => { if (Net.relay !== R) { l.close(); return; } l.sub(R.topic); R.links.push(l); }).catch(() => {}));
+  await relayWait(tries, R);
+  if (!R.links.length) await Promise.all(tries);
+  if (!R.links.length || Net.relay !== R) { if (Net.relay === R) relayClose(); throw new Error('relay'); }
+  if (!owner) { // say hello until the owner lets us in (or tells us no)
+    const t0 = performance.now(); let firstOwner = 0;
+    for (;;) {
+      if (Net.relay !== R) throw new Error('relay');
+      const txt = JSON.stringify({ id: myId, q: ++R.q, st: { n: S.name, pid: LIVE.pid, m: 'menu', sid: -1 } }); for (const l of R.links) if (l.open) l.pub(R.topic, txt);
+      await new Promise(r => setTimeout(r, 450));
+      if (R.ownerId && !firstOwner) firstOwner = performance.now();
+      if (R.ownerId && R.crew.includes(myId)) break;
+      if (!R.ownerId && performance.now() - t0 > 7000) { relayClose(); throw new Error('No campaign with that code right now. Codes change every day, so ask the owner for today\'s code.'); }
+      if (firstOwner && performance.now() - firstOwner > 4500) { const o = R.ownerSt || {}; relayClose(); throw new Error(o.lk ? 'That campaign is closed to new players right now.' : R.crew.length >= num(o.cap, 4) - 1 ? 'That campaign is full.' : 'The campaign owner did not let you in. Try again.'); }
+    }
+  }
+  this.myId = myId; this.hostId = owner ? myId : R.ownerId; this.campOwner = !!owner; CAMP.claim = 0; CAMP.paid = new Set(); CAMP.beaconT = 0;
+  this.begin('camp', code, false); this.sess = { id: 1, mode: 'roam', grid: [] };
+};
+function campLoad() {
+  let d = null; try { d = JSON.parse(localStorage.getItem('rv_camp') || 'null'); } catch (e) {}
+  if (!d || typeof d !== 'object') d = {};
+  const sec = typeof d.sec === 'string' && /^[a-z0-9]{8,24}$/.test(d.sec) ? d.sec : Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 6);
+  CAMP.d = { i: clamp(num(d.i) | 0, 0, CAMP_M.length), earned: Math.max(0, num(d.earned) | 0), t0: num(d.t0, Date.now()), sec, vis: ['private', 'public', 'closed'].includes(d.vis) ? d.vis : 'private', cap: [2, 4, 8].includes(d.cap) ? d.cap : 4, help: d.help === 0 ? 0 : 1, best: d.best && typeof d.best === 'object' ? d.best : {}, won: num(d.won) | 0 };
+  campSave();
+}
+function campSave() { try { localStorage.setItem('rv_camp', JSON.stringify(CAMP.d)); } catch (e) {} }
+campLoad();
+function campDay() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function campCode(day) { // 6 letters / digits from the secret and the owner's local date (no I, O, 0 or 1, they look alike)
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = CAMP.d.sec + '|' + (day || campDay()); let out = '';
+  for (let k = 0; k < 6; k++) { let h = 2166136261 ^ (k * 97); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; out += A[(h >>> 0) % 32]; }
+  return out;
+}
+const campName = () => (cleanName(S.name) || 'Driver') + "'s campaign";
+const campCrew = () => Net.kind === 'camp' && !Net.campOwner; // playing in someone else's campaign
+function campOwnerSt() { const R = Net.relay; return R && R.camp ? R.ownerSt : null; }
+function campIdx() { if (campCrew()) { const o = campOwnerSt(); return o ? clamp(num(o.i) | 0, 0, CAMP_M.length) : -1; } return CAMP.d.i; }
+function campTP(re) { const t = TELEPORTS.find(t => re.test(t.name)); return t ? { x: t.x, z: t.z, n: t.name.replace(/ · .*/, '') } : null; }
+function campTarget(M, st) { if (!M) return null; if (M.k === 'run') return campTP(st && st.ph ? M.b : M.a); if (M.at || M.hint) return campTP(M.at || M.hint); return null; }
+// a mission event from the game (races, jobs, landings, wrecks, busted): counts only for the mission being played right now
+function campEv(type, v, w) {
+  if (!CAMP.on || CAMP.doneT > 0 || S.state !== 'sandbox' && S.state !== 'paused') return;
+  const M = CAMP_M[campIdx()]; if (!M) return; const st = CAMP.st || (CAMP.st = {});
+  if (type === 'bust') { st.w = 0; st.t = 0; return; }
+  if (type === 'wreck' && M.k === 'wreck') { st.n = (st.n || 0) + 1; return; }
+  if (type === M.k) {
+    if (type === 'air' && v >= M.v) st.ok = 1;
+    else if (type === 'job' && v >= M.v) st.ok = 1;
+    else if ((type === 'dirt' || type === 'isl') && v >= 1 && v <= M.v) st.ok = 1;
+    else if (type === 'derby' && v === 1 && (w || 0) >= (M.ko || 0)) st.ok = 1;
+    else if (type === 'derby' && v === 1) showMsg('You won, but this mission needs ' + M.ko + ' knock-outs');
+    else if (type === 'land' && v) { const T = campTP(M.at), me = mapMe(); if (!T || Math.hypot(me.x - T.x, me.z - T.z) < M.r) st.ok = 1; else showMsg('Smooth! Now do it at ' + T.n); }
+  }
+}
+function campOwns() { try { return EST.own.size > 0 || Object.keys(HOMES).length > 0; } catch (e) { return false; } }
+// checks the current mission each frame; returns [done, progress 0..1, extra text]
+function campCheck(M, st, dt) {
+  const c = player, car = c && !FOOT.on, me = mapMe();
+  switch (M.k) {
+    case 'speed': { const p = car && !c.fly ? Math.abs(c.vF) / M.v : 0; return [p >= 1, p]; }
+    case 'alt': { const p = car && c.fly && !c.fly.ground ? (c.y - flyGround(c.pos.x, c.pos.y)) / M.v : 0; return [p >= 1, p]; }
+    case 'plane': return [!!(car && c.fly && !c.fly.ground && (c.fly.kind || 0) === M.v), 0];
+    case 'tank': return [!!(car && c.spec.tank), 0];
+    case 'home': return [campOwns(), 0];
+    case 'stars': return [S.wanted >= M.v, S.wanted / M.v];
+    case 'escape': { if (S.wanted >= M.v) st.w = 1; return [!!st.w && !S.wanted, st.w ? 1 - S.wanted / 7 : S.wanted / M.v, st.w ? ' · now lose them' : '']; }
+    case 'hold': { if (S.wanted >= M.v) st.t = (st.t || 0) + dt; else if (st.t) { st.t = 0; showMsg('Too few stars · the clock starts again'); } return [(st.t || 0) >= M.s, (st.t || 0) / M.s, st.t ? ' · ' + Math.ceil(M.s - st.t) + ' s left' : '']; }
+    case 'wreck': return [(st.n || 0) >= M.v, (st.n || 0) / M.v, ' · ' + (st.n || 0) + ' of ' + M.v];
+    case 'reach': { const T = campTP(M.at); if (!T) return [true, 1]; const d = Math.hypot(me.x - T.x, me.z - T.z); return [d < M.r && (!M.fly || (car && c.fly)), 0]; }
+    case 'run': {
+      const A = campTP(M.a), B = campTP(M.b); if (!A || !B) return [true, 1];
+      const lim = Math.round(Math.hypot(A.x - B.x, A.z - B.z) / 26 + 25);
+      const ce = $('center');
+      if (!st.ph) { const inZ = car && !c.fly && Math.hypot(me.x - A.x, me.z - A.z) < 30;
+        if (inZ && Math.abs(c.vF) < 2) { st.ph = 1; st.cd = 3.5; st.t = 0; st.lim = lim; beep(660, 0.12, 0.12); }
+        return [false, 0, inZ ? ' · stop here to start' : ' · start at ' + A.n + ' · ' + lim + ' s limit']; }
+      if (st.cd > 0) { const k = Math.ceil(st.cd - 0.5); st.cd -= dt; const k2 = Math.ceil(st.cd - 0.5); if (k2 !== k) beep(k2 > 0 ? 660 : 1320, k2 > 0 ? 0.12 : 0.3, 0.14); if (ce) ce.textContent = st.cd > 0.5 ? String(k2) : 'GO'; if (st.cd <= 0 && ce) { setTimeout(() => { if (ce.textContent === 'GO') ce.textContent = ''; }, 900); showMsg('GO! Reach ' + B.n + ' in ' + lim + ' s'); } return [false, 1, ' · get ready']; }
+      st.t += dt;
+      if (!car || c.fly) { st.ph = 0; showMsg(c && c.fly ? 'No planes in this race · back to the start' : 'Stay in a car · back to the start'); return [false, 0]; }
+      if (st.t > st.lim) { st.ph = 0; showMsg('Out of time · go back to ' + A.n + ' and try again'); beep(330, 0.3, 0.14); return [false, 0]; }
+      if (Math.hypot(me.x - B.x, me.z - B.z) < 30) { const id = 'm' + campIdx(), b = CAMP.d.best[id]; if (!campCrew() && (!b || st.t < b)) CAMP.d.best[id] = Math.round(st.t * 10) / 10; showMsg('Made it in ' + st.t.toFixed(1) + ' s' + (b ? ' · best ' + Math.min(b, st.t).toFixed(1) + ' s' : '')); return [true, 1]; }
+      return [false, 1 - st.t / st.lim, ' · ' + Math.ceil(st.lim - st.t) + ' s left'];
+    }
+    default: return [!!st.ok, 0];
+  }
+}
+function campPayout(M, i, by) { // the owner (or a solo player) finishes a mission
+  const D = CAMP.d; if (D.i !== i) return;
+  D.i = i + 1; D.earned += M.pay; addMoney(M.pay); let msg = (by ? by + ' did it for the crew · ' : '') + 'Mission done · +$' + M.pay.toLocaleString();
+  const N = CAMP_M[i + 1];
+  if (!N || N.ch !== M.ch) { const bonus = 1000 * (M.ch + 1); D.earned += bonus; addMoney(bonus); msg = 'Chapter ' + (M.ch + 1) + ' done · ' + CAMP_CH[M.ch] + ' · +$' + (M.pay + bonus).toLocaleString(); }
+  if (!N) { D.won++; msg = 'CAMPAIGN COMPLETE · you are a Valley Legend'; const ce = $('center'); if (ce) { ce.textContent = 'VALLEY LEGEND'; setTimeout(() => { if (ce.textContent === 'VALLEY LEGEND') ce.textContent = ''; }, 4000); } }
+  campSave(); showMsg(msg); CAMP.doneTxt = msg; MAPH.dirty = 1;
+}
+function campDone(M, i, by) {
+  CAMP.doneT = 2.6; CAMP.st = null; beep(880, 0.12, 0.14); setTimeout(() => beep(1320, 0.22, 0.14), 130);
+  if (campCrew()) { // a friend: the cash is theirs, and the owner moves on if they allow it
+    if (!CAMP.paid.has(i)) { CAMP.paid.add(i); addMoney(M.pay); }
+    CAMP.claim = [i, Date.now()]; const o = campOwnerSt();
+    CAMP.doneTxt = o && o.h ? 'Done for the crew · +$' + M.pay.toLocaleString() : 'Done · +$' + M.pay.toLocaleString() + ' · the owner still has to do this one';
+    showMsg(CAMP.doneTxt); return; }
+  campPayout(M, i, by); CAMP.lastPos = null;
+}
+function campCard(n, t, pay, p, done) {
+  const el = GOALS.el || (GOALS.el = $('goal')); if (!el) return; const key = n + '|' + t + '|' + pay + '|' + done;
+  if (key !== CAMP.last) { CAMP.last = key; GOALS.last = ''; $('goalN').textContent = n; $('goalT').textContent = t; $('goalP').textContent = pay ? '+$' + pay.toLocaleString() : ''; el.classList.toggle('done', !!done); }
+  $('goalB').style.width = Math.round(clamp(p, 0, 1) * 100) + '%';
+}
+const _cv = new THREE.Vector3();
+function campWhere(T) {
+  const me = mapMe(), dx = T.x - me.x, dz = T.z - me.z, d = Math.hypot(dx, dz); if (d < 40) return ' · here';
+  camera.getWorldDirection(_cv); const a = Math.atan2(_cv.x * dz - _cv.z * dx, _cv.x * dx + _cv.z * dz) * 180 / Math.PI, A = Math.abs(a);
+  const side = a < 0 ? 'right' : 'left', dir = A < 25 ? 'ahead' : A < 70 ? 'ahead ' + side : A < 125 ? 'to the ' + side : 'behind you';
+  return ' · ' + (T.n ? T.n + ' ' : '') + (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1) + ' km') + ' ' + dir;
+}
+function campBeam(T) {
+  if (!T) { if (CAMP.beam) CAMP.beam.visible = false; return; }
+  if (!CAMP.beam) { const m = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+    CAMP.beam = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 700, 18, 1, true), m); CAMP.beam.frustumCulled = false; CAMP.beam.renderOrder = 6; scene.add(CAMP.beam); }
+  CAMP.beam.visible = true; CAMP.beam.position.set(T.x, groundAt(T.x, T.z) + 340, T.z); CAMP.beam.material.opacity = 0.24 + Math.sin(performance.now() / 300) * 0.08;
+}
+function campUpdate(dt) { // runs from updateGoals while a campaign is being played
+  const el = GOALS.el || (GOALS.el = $('goal')); if (!el) return;
+  const crew = campCrew(), i = campIdx(), M = CAMP_M[i], o = crew ? campOwnerSt() : null;
+  const show = !!player && !SPEC.on && S.state === 'sandbox' && !S.hideHud && !MOV.on && !CAS.ui && !S.pc && !DERBY.on && !DERBY.wasNear && !RACING();
+  if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
+  if (crew && Net.relay && performance.now() - Net.relay.ownerT > 12000) { netLost('The campaign owner left.'); return; }
+  if (!player) return;
+  if (Net.campOwner && CAMP.d.help) for (const [, p] of Net.players) { const cp = p.st && p.st.cp; if (cp && Array.isArray(cp.d) && cp.d[0] === CAMP.d.i && CAMP.doneT <= 0 && CAMP_M[CAMP.d.i]) { campDone(CAMP_M[CAMP.d.i], CAMP.d.i, cleanName(p.st.n)); break; } }
+  if (crew && CAMP.claim && i !== CAMP.claim[0]) CAMP.claim = 0;
+  const who = crew ? (o && typeof o.n === 'string' ? cleanName(o.n.replace(/'s campaign$/, '')) + "'s campaign" : 'Campaign') : 'Chapter ' + ((M ? M.ch : 4) + 1) + ' · ' + CAMP_CH[M ? M.ch : 4];
+  if (CAMP.doneT > 0) { CAMP.doneT -= dt; campBeam(null); campCard('Done', CAMP.doneTxt, 0, 1, true); return; }
+  if (!M) { campBeam(null); campCard(crew && i < 0 ? 'Campaign' : who, crew && i < 0 ? 'Waiting for the owner…' : 'Campaign complete · free roam, or start over from the menu', 0, 1, false); return; }
+  if (crew && CAMP.claim) { campBeam(null); campCard(who + ' · mission ' + (i + 1) + ' of ' + CAMP_M.length, 'You did this one · waiting for the owner to do it', 0, 1, true); return; }
+  const st = CAMP.st || (CAMP.st = { i });
+  if (st.i !== i) { CAMP.st = { i }; return; }
+  const me = mapMe(); if (CAMP.lastPos && Math.hypot(me.x - CAMP.lastPos[0], me.z - CAMP.lastPos[1]) > 300 && st.ph) { st.ph = 0; showMsg('Teleported · the race is off, go back to the start'); }
+  CAMP.lastPos = [me.x, me.z];
+  const [ok, p, extra] = S.state === 'sandbox' ? campCheck(M, st, dt) : [false, 0, ''];
+  if (ok) { campDone(M, i); return; }
+  const T = campTarget(M, st); campBeam(T);
+  campCard(who + ' · mission ' + (i + 1) + ' of ' + CAMP_M.length, M.t + ': ' + M.txt() + (extra || '') + (T && !(M.k === 'run' && !st.ph) ? campWhere(T) : ''), M.pay, p || 0, false);
+}
+function campMiniPin(g, me) { // the minimap: a gold pin, held at the edge when it is off the map
+  if (!CAMP.on) return; const M = CAMP_M[campIdx()], T = campTarget(M, CAMP.st); if (!T) return;
+  let x = 170 + (T.x - me.x) / MINI * 340, y = 170 + (T.z - me.z) / MINI * 340; const out = x < 14 || y < 14 || x > 326 || y > 326; x = clamp(x, 14, 326); y = clamp(y, 14, 326);
+  g.beginPath(); g.arc(x, y, out ? 8 : 11, 0, 7); g.fillStyle = '#ffb02e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#0b0c10'; g.stroke();
+  g.fillStyle = '#0b0c10'; g.font = '700 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', x, y + 1);
+}
+function campBigPin(g, w2m, items) {
+  if (!CAMP.on) return; const M = CAMP_M[campIdx()], T = campTarget(M, CAMP.st); if (!T) return; const [x, y] = w2m(T.x, T.z);
+  g.beginPath(); g.arc(x, y, 13, 0, 7); g.fillStyle = '#ffb02e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#0b0c10'; g.stroke();
+  g.fillStyle = '#0b0c10'; g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', x, y + 1);
+  items.push({ x, y, n: 'Mission: ' + M.t, p: 10, c: '#ffd27a', f: '600 22px "Chakra Petch", sans-serif', r: 13 });
+}
+// what this player tells the others in a campaign room (rides in the normal state packet)
+function campNetState() {
+  if (Net.kind !== 'camp') return 0; const R = Net.relay;
+  if (Net.campOwner) return { o: 1, i: CAMP.d.i, n: campName(), c: Net.code, cr: R && R.crew ? R.crew.slice(0, 8) : [], cap: CAMP.d.cap, lk: CAMP.d.vis === 'closed' ? 1 : 0, h: CAMP.d.help, kick: Net.ban.size ? [...Net.ban].slice(0, 32) : 0 };
+  return CAMP.claim ? { d: CAMP.claim } : 0;
+}
+function campMove(code) { // the room moves to a new code (midnight, or the owner made a new one); the old topic is kept for 2 minutes
+  const R = Net.relay; if (!R || !R.camp || code === Net.code) return;
+  R.oldTopic = R.topic; R.oldT = performance.now() + 120000; R.topic = RELAY_NS + 'camp/' + code; for (const l of R.links) if (l.open) l.sub(R.topic); Net.code = code; campUI();
+}
+function campNetTick() { // from netTick: midnight code change and the public listing
+  if (Net.kind !== 'camp' || !Net.campOwner) return; const R = Net.relay; if (!R) return;
+  const code = campCode(); if (code !== Net.code) campMove(code);
+  const now = performance.now(); if (now - CAMP.beaconT < 5000) return; CAMP.beaconT = now;
+  const pub = CAMP.d.vis === 'public', txt = JSON.stringify(pub ? { id: Net.myId, c: Net.code, n: campName(), k: Net.players.size + 1, cap: CAMP.d.cap, i: CAMP.d.i, t: Date.now() } : { id: Net.myId, gone: 1 });
+  if (pub || R.wasPub) for (const l of R.links) if (l.open) l.pub(RELAY_NS + 'camps', txt);
+  R.wasPub = pub;
+}
+// the menu listens for public campaigns while the Campaign panel is open
+function campListSync() {
+  const want = S.state === 'menu' && S.pickMode === 'campaign' && !Net.on && !$('menu').classList.contains('hidden');
+  if (want && !CAMP.listOn) { CAMP.listOn = true; CAMP.listT = performance.now(); const gen = CAMP.listGen = (CAMP.listGen || 0) + 1;
+    for (const url of RELAYS) mqttConnect(url, (topic, text) => { let d; try { d = JSON.parse(text); } catch (e) { return; }
+      if (!d || typeof d.id !== 'string' || !d.id.startsWith('cp-') || d.id.length > 16) return; if (d.gone) { CAMP.list.delete(d.id); return; }
+      if (typeof d.c !== 'string' || !/^[A-Z0-9]{6}$/.test(d.c)) return; CAMP.list.set(d.id, { c: d.c, n: cleanName(String(d.n || '').replace(/'s campaign$/, '')) + "'s campaign", k: clamp(num(d.k) | 0, 1, 8), cap: clamp(num(d.cap) | 0, 2, 8), i: clamp(num(d.i) | 0, 0, CAMP_M.length), t: performance.now() }); campUI(); }, null)
+      .then(l => { if (!CAMP.listOn || CAMP.listGen !== gen) { l.close(); return; } l.sub(RELAY_NS + 'camps'); CAMP.links.push(l); }).catch(() => {}); }
+  if (!want && CAMP.listOn) { CAMP.listOn = false; for (const l of CAMP.links) l.close(); CAMP.links = []; }
+}
+function campStatus(t, bad) { CAMP.statusTxt = t || ''; CAMP.statusBad = !!bad; const e = $('cStatus'); if (e) { e.textContent = CAMP.statusTxt; e.style.color = bad ? 'var(--red)' : 'var(--dim)'; } }
+async function campGo(fn, label) {
+  if (CAMP.busy) return; CAMP.busy = true; campStatus(label); campUI();
+  S.name = cleanName($('oName').value || S.name); S.sessId = -1;
+  try { await fn(); S.online = true; campStatus(''); netApplySession(); }
+  catch (e) { Net.cleanup(); const m = e.message === 'relay' || e.message === 'timeout' ? 'Could not reach the online relays. The network here may block online play. Try another connection.' : e.message; campStatus(m, true); if (S.state !== 'menu') showMsg(m); }
+  CAMP.busy = false; campUI();
+}
+function campOpen() { campGo(() => Net.camp(campCode(), true), 'Opening your campaign to friends…'); }
+function campUI() {
+  const box = $('campBox'); if (!box || !CAMP.d || box.classList.contains('hidden')) return;
+  const D = CAMP.d, inR = Net.kind === 'camp', own = inR && Net.campOwner, i = D.i, M = CAMP_M[i];
+  $('cProg').textContent = Math.min(i, CAMP_M.length) + ' of ' + CAMP_M.length + ' missions · $' + D.earned.toLocaleString() + ' earned';
+  $('cChs').innerHTML = CAMP_CH.map((n, ch) => { const ms = CAMP_M.map((m, k) => [m, k]).filter(([m]) => m.ch === ch), done = ms.filter(([, k]) => k < i).length, cur = M && M.ch === ch;
+    return `<div class="cch${done === ms.length ? ' done' : cur ? ' cur' : ''}"><b>${ch + 1} · ${esc(n)}</b><span>${ms.map(([, k]) => k < i ? '●' : '○').join('')}</span></div>`; }).join('');
+  $('cNow').innerHTML = M ? `Next: <b>${esc(M.t)}</b> · ${esc(M.txt())} · <span style="color:var(--green)">+$${M.pay.toLocaleString()}</span>` : '<b>Campaign complete.</b> You are a Valley Legend' + (D.won > 1 ? ' (' + D.won + ' times)' : '') + '. Start over below to play it again.';
+  for (const b of box.querySelectorAll('[data-cv]')) b.setAttribute('aria-pressed', b.dataset.cv === D.vis);
+  for (const b of box.querySelectorAll('[data-cc]')) b.setAttribute('aria-pressed', +b.dataset.cc === D.cap);
+  for (const b of box.querySelectorAll('[data-ch]')) b.setAttribute('aria-pressed', +b.dataset.ch === D.help);
+  $('cCodeTxt').textContent = own ? Net.code : campCode();
+  $('cCodeNote').textContent = D.vis === 'closed' ? 'Closed: nobody new can join, even with the code' : D.vis === 'public' ? 'Public: listed for everyone, and the code works too · new code every day' : 'Private: only people with the code · new code every day at midnight';
+  $('cSetup').classList.toggle('hidden', inR && !own); $('cJoinBox').classList.toggle('hidden', inR); $('cOpen').classList.toggle('hidden', inR); $('cRoom').classList.toggle('hidden', !inR);
+  $('cOpen').disabled = $('cJoin').disabled = CAMP.busy; $('cReset').textContent = CAMP.arm && performance.now() - CAMP.arm < 4000 ? 'Sure? Erase my progress' : 'Start over';
+  if (document.activeElement !== $('cCode') && !$('cCode').value) $('cCode').placeholder = 'CODE';
+  if (inR) {
+    const o = campOwnerSt();
+    $('cRoomHead').textContent = own ? 'Your campaign is open · code ' + Net.code + ' · ' + (Net.players.size + 1) + ' of ' + D.cap + ' players' : 'You are in ' + (o && o.n ? cleanName(String(o.n).replace(/'s campaign$/, '')) + "'s campaign" : 'a campaign') + ' · mission ' + (campIdx() + 1) + ' of ' + CAMP_M.length;
+    const ul = $('cPlayers'); ul.textContent = ''; const list = [{ n: S.name + ' (you)', me: true, own }];
+    for (const [id, p] of Net.players) list.push({ id, n: cleanName(p.st.n), own: id === Net.hostId });
+    for (const p of list) { const li = document.createElement('div'); li.className = 'pl' + (p.me ? ' me' : ''); const a = document.createElement('b'); a.textContent = p.n; const b = document.createElement('span'); b.textContent = p.own ? 'owner' : 'crew';
+      if (own && !p.me) { const r = document.createElement('span'); r.className = 'r'; r.append(b, kickBtn(p.id, p.n)); li.append(a, r); } else li.append(a, b); ul.append(li); }
+  }
+  const pub = $('cPub'); pub.textContent = '';
+  if (!inR) { const rows = [...CAMP.list.values()].filter(e => performance.now() - e.t < 16000).sort((a, b) => b.t - a.t).slice(0, 6);
+    const h = document.createElement('div'); h.className = 'label'; h.style.margin = '6px 0 0'; h.textContent = 'Public campaigns right now'; pub.append(h);
+    if (!rows.length) { const s = document.createElement('div'); s.className = 'small'; s.textContent = CAMP.listOn && performance.now() - CAMP.listT < 6000 ? 'Looking…' : 'None open right now. Make yours public and it shows up here for everyone.'; pub.append(s); }
+    for (const e of rows) { const li = document.createElement('div'); li.className = 'pl'; const a = document.createElement('b'); a.textContent = e.n; const r = document.createElement('span'); r.className = 'r';
+      const t = document.createElement('span'); t.textContent = 'mission ' + Math.min(e.i + 1, CAMP_M.length) + ' · ' + e.k + '/' + e.cap; const j = document.createElement('button'); j.className = 'btn2'; j.style.padding = '4px 10px'; j.textContent = e.k >= e.cap ? 'Full' : 'Join'; j.disabled = e.k >= e.cap || CAMP.busy;
+      j.onclick = () => campGo(() => Net.camp(e.c, false), 'Joining ' + e.n + '…'); r.append(t, j); li.append(a, r); pub.append(li); } }
+  campStatus(CAMP.statusTxt, CAMP.statusBad);
+}
+setInterval(() => { campListSync(); if (!$('menu').classList.contains('hidden') && S.pickMode === 'campaign') campUI(); }, 1000);
+function campPauseInfo() { const e = $('pCampInfo'); if (!e) return; const on = Net.kind === 'camp'; e.classList.toggle('hidden', !on); if (!on) return;
+  e.textContent = Net.campOwner ? 'Campaign code ' + Net.code + ' · ' + { private: 'private', public: 'public', closed: 'closed to new players' }[CAMP.d.vis] + ' · ' + (Net.players.size + 1) + ' of ' + CAMP.d.cap + ' players' : 'Playing in a friend\'s campaign · code ' + Net.code; }
+$('pCamp').onclick = () => { pause(false); showMsg('Opening your campaign to friends…'); campOpen(); };
+for (const b of document.querySelectorAll('#campBox [data-cv]')) b.onclick = () => { CAMP.d.vis = b.dataset.cv; campSave(); CAMP.beaconT = 0; campUI(); };
+for (const b of document.querySelectorAll('#campBox [data-cc]')) b.onclick = () => { CAMP.d.cap = +b.dataset.cc; campSave(); campUI(); };
+for (const b of document.querySelectorAll('#campBox [data-ch]')) b.onclick = () => { CAMP.d.help = +b.dataset.ch; campSave(); campUI(); };
+$('cOpen').onclick = () => { if (Net.on) return; campOpen(); };
+$('cJoin').onclick = () => { if (Net.on) return; const c = $('cCode').value; campGo(() => Net.camp(c, false), 'Looking for campaign ' + c.toUpperCase() + '…'); };
+$('cCode').oninput = () => { const v = $('cCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== $('cCode').value) $('cCode').value = v; };
+$('cCode').onkeydown = e => { if (e.key === 'Enter') $('cJoin').click(); };
+$('cLeave').onclick = () => { leaveRoom(); S.pickMode = 'campaign'; buildMenu(); };
+$('cCopy').onclick = async () => { const code = Net.kind === 'camp' && Net.campOwner ? Net.code : campCode(), t = 'Play my Redline Valley campaign with me! Pick Campaign in the menu and join with code ' + code + ' (it works today only). https://redline-valley.onrender.com'; try { await navigator.clipboard.writeText(t); $('cCopy').textContent = 'Copied'; } catch (e) { $('cCopy').textContent = code; } setTimeout(() => $('cCopy').textContent = 'Copy invite', 1600); };
+$('cNewCode').onclick = () => { CAMP.d.sec = Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 6); campSave(); if (Net.kind === 'camp' && Net.campOwner) campMove(campCode()); campStatus('New code made. The old one stops working.'); campUI(); };
+$('cReset').onclick = () => { if (CAMP.arm && performance.now() - CAMP.arm < 4000) { CAMP.arm = 0; Object.assign(CAMP.d, { i: 0, earned: 0, t0: Date.now(), best: {} }); campSave(); campStatus('Campaign progress erased. Mission 1 is next.'); buildMenu(); return; } CAMP.arm = performance.now(); campUI(); setTimeout(campUI, 4100); };
 let lobbyT = 0;
 function netTick() {
   if (!Net.on) return;
-  Net.local = localState(); Net.send();
+  Net.local = localState(); Net.send(); campNetTick();
   lobbyT++; if (lobbyT % 8 === 0) { lobbyUI(); if (S.online && S.state === 'finished' && !$('results').classList.contains('hidden')) showResults(); }
 }
 function netLost(why) {
-  if (!Net.on) return;
+  if (!Net.on) return; const wasCamp = Net.kind === 'camp';
   Net.cleanup(); S.online = false; S.sessId = -1;
   for (const r of remotes.values()) r.car.dispose(); remotes.clear();
   if (S.state !== 'menu') toMenu();
-  S.pickMode = 'online'; buildMenu(); setOStatus(why, true);
+  if (wasCamp) { S.pickMode = 'campaign'; buildMenu(); campStatus(why, true); campUI(); } else { S.pickMode = 'online'; buildMenu(); setOStatus(why, true); }
 }
 function netApplySession() {
   const s = Net.sess; if (!s || s.id === S.sessId) return;
@@ -12468,6 +12806,11 @@ function netApplySession() {
   for (const id of ['results', 'pause', 'bigmapWrap']) $(id).classList.add('hidden');
   if (audio) audio.ctx.resume();
   if (s.mode === 'lobby') { if (S.state !== 'menu') toMenu(); return; }
+  if (Net.kind === 'camp') { S.pickMode = 'campaign'; // v0.56: the owner who opens the campaign from the pause menu keeps playing where they are
+    if (Net.campOwner && player && S.mode === 'sandbox' && CAMP.on && (S.state === 'sandbox' || S.state === 'paused')) { if (S.state === 'paused') S.state = S.prevState; showMsg('Your campaign is open · code ' + Net.code + ' · ' + (CAMP.d.vis === 'public' ? 'public' : CAMP.d.vis === 'closed' ? 'closed' : 'private')); return; }
+    initAudio(); startSandbox(); const o = Net.players.get(Net.hostId);
+    if (!Net.campOwner && o && o.st && o.st.m === 'sandbox' && o.st.g && !o.st.fl && !o.st.wa) { player.placeAt(num(o.st.x) + Math.sin(num(o.st.h) + 1.57) * 7, num(o.st.z) + Math.cos(num(o.st.h) + 1.57) * 7, num(o.st.h)); S.camSnap = true; }
+    showMsg(Net.campOwner ? 'Your campaign is open · code ' + Net.code : 'You joined the campaign · play the mission together'); return; }
   initAudio();
   if (s.mode === 'roam') startSandbox();
   else if (s.mode === 'dirt') { startSandbox(); if (DIRT.ok) dirtBegin({ id: 'S' + s.id, goAt: num(s.goAt) + 3000, laps: num(s.laps, 3), slot: mySlot(), join: !Net.isHost, ai: Net.isHost ? 3 : 0, aiSlot: Math.max(0, (Array.isArray(s.grid) ? s.grid.length : 1) - 1) }); }
@@ -12496,7 +12839,7 @@ function kickBtn(id, name) {
   return k;
 }
 function pauseKickUI() {
-  const box = $('pPl'), show = Net.on && Net.isHost && Net.players.size > 0; box.classList.toggle('hidden', !show); if (!show) return;
+  const box = $('pPl'), show = Net.on && (Net.isHost || Net.campOwner) && Net.players.size > 0; box.classList.toggle('hidden', !show); if (!show) return;
   const ul = $('pPlList'); ul.textContent = '';
   for (const [id, p] of Net.players) { const li = document.createElement('div'); li.className = 'pl'; const a = document.createElement('b'), n = cleanName(p.st.n); a.textContent = n; const r = document.createElement('span'); r.className = 'r'; const b = document.createElement('span'); b.textContent = SPECS[clamp(Math.floor(num(p.st.c)), 0, SPECS.length - 1)].name; r.append(b, kickBtn(id, n)); li.append(a, r); ul.append(li); }
 }
@@ -12513,7 +12856,7 @@ function lobbyUI() {
   for (const p of list) {
     const li = document.createElement('div'); li.className = 'pl' + (p.me ? ' me' : '');
     const a = document.createElement('b'); a.textContent = p.n; const b = document.createElement('span'); b.textContent = SPECS[p.c].name + (p.host ? ' · host' : '') + (p.m && p.m !== 'menu' ? (p.m === 'race' ? ' · racing' : ' · roaming') : '');
-    if (Net.isHost && !p.me) { const r = document.createElement('span'); r.className = 'r'; r.append(b, kickBtn(p.id, p.n)); li.append(a, r); } else li.append(a, b);
+    if ((Net.isHost || Net.campOwner) && !p.me) { const r = document.createElement('span'); r.className = 'r'; r.append(b, kickBtn(p.id, p.n)); li.append(a, r); } else li.append(a, b);
     ul.append(li);
   }
   pauseKickUI();
@@ -12690,7 +13033,7 @@ $('start').disabled = false; buildMenu();
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
