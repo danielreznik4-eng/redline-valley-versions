@@ -283,7 +283,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.57</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.58</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -293,7 +293,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.57 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.58 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -1375,7 +1375,7 @@ const waterNormal = (() => {
 const MS = 2.5, LY = v => v * MS, LP = a => a.map(([x, z]) => [x * MS, z * MS]);
 // v0.22 loading: the build hands control back to the browser between steps, so the bar moves and the page never freezes
 let BOOTN = 0, BOOTL = ''; // v0.50
-const BOOTTIPS = ['Open the map with N and click any place: the fastest way there is drawn on the map and on the road', 'Blue stars along the roads clear your wanted level: drive, walk or fly low through one', 'Press F and your car turns into a plane. V changes it: jet, bombers, airliner', 'Seven wanted stars. At six the army sends tanks, at seven it bombs you', 'Take a tank or a fighter jet from the military base', 'Earn money with jobs, races and loot. Buy homes, estates and guns',
+const BOOTTIPS = ['The roads have traffic now: cars and trucks on the move, and parked cars in the towns', 'Open the map with N and click any place: the fastest way there is drawn on the map and on the road', 'Blue stars along the roads clear your wanted level: drive, walk or fly low through one', 'Press F and your car turns into a plane. V changes it: jet, bombers, airliner', 'Seven wanted stars. At six the army sends tanks, at seven it bombs you', 'Take a tank or a fighter jet from the military base', 'Earn money with jobs, races and loot. Buy homes, estates and guns',
   'Race five AI drivers on the circuit, a dirt rally in the hills, or your friends online', 'An island, a swamp with abandoned houses, a casino and a cinema are out there', 'Y teleports you around the valley and N opens the map', 'Follow the goal at the top of the screen: each one pays', 'Boats wait at the docks and the river runs to the sea', 'Almost there'];
 const BOOTP = async (pct, txt) => { const b = document.querySelector('#boot .ld i'); if (b) { b.style.animation = 'none'; b.style.width = Math.round(pct) + '%'; b.style.transition = 'width .25s'; } if (txt && $('bootTxt')) $('bootTxt').textContent = txt + ' ' + Math.round(pct) + '%'; const ch = txt && txt !== BOOTL; if (ch && $('bootTip')) { BOOTL = txt; $('bootTip').textContent = BOOTTIPS[BOOTN++ % BOOTTIPS.length]; } await new Promise(r => setTimeout(r, ch ? 30 : 0)); };
 await BOOTP(2, 'Shaping the hills…');
@@ -8980,7 +8980,7 @@ function showResults() {
   if (S.online && !Net.isHost) $('rEyebrow').textContent = 'Chequered flag · waiting for the host';
   $('results').classList.remove('hidden'); showHUD(false);
 }
-function toMenu() { navOff(); campSavePos(); CAMP.on = false; campBeam(null); setTimeout(topBar, 0); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
+function toMenu() { navOff(); trafClear(); campSavePos(); CAMP.on = false; campBeam(null); setTimeout(topBar, 0); if (SPECS[S.car].hidden) S.car = S.lastCar || 0; dirtEnd(true); islEnd(true); huntClear(); lootClear(); closeInv(); if (S.pc) { S.pc = null; pcFrame.style.display = 'none'; } if (FOOT.on) footEnterCar(); clearLife();
   S.state = 'menu'; S.mode = 'race'; walls.visible = true;
   for (const id of ['results', 'pause', 'bigmapWrap']) $(id).classList.add('hidden');
   showHUD(false); $('menu').classList.remove('hidden');
@@ -11016,6 +11016,121 @@ function nearestRoad(x, z) { // (the squares are kept on the function itself: it
   }
   let br = null, bi = 0, bd = 1e12; for (const r of mainRoads) for (let i = 0; i < r.N; i += 3) { const q = r.pts[i], d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; br = r; bi = i; } } return { r: br, i: bi, d: Math.sqrt(bd) }; }
 function nearestRoad0(x, z) { let br = null, bi = 0, bd = 1e12; for (const r of mainRoads) for (let i = 0; i < r.N; i += 3) { const q = r.pts[i], d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; br = r; bi = i; } } return { r: br, i: bi, d: Math.sqrt(bd) }; } // the plain walk, kept for the tests
+/* ================= v0.58 Traffic: many more cars on the roads =================
+   A full car is about 77 pieces and 78,000 triangles and runs the whole driving model 120 times a second, so a road full of them would
+   cost more than the rest of the town. Traffic cars are light instead: each kind of car is drawn for all its cars in three draws
+   (paint, the rest, the lights), from the same far-away body shell the real cars use, and they ride along the road points on rails.
+   The moment you (or any real car) come close, a light car is swapped for a real one in the same place at the same speed, so it can be
+   hit, shot at, stolen and wrecked like any other; left alone and unharmed it turns back into a light one once you are gone.
+   Everyone drives on the right now (residents and service trucks used to keep left). Some are parked at the kerb in the towns. They appear 300 to 700 m away, mostly in the direction you are heading. */
+const TRAF = { list: [], real: [], kinds: [], ki: 0, ends: new Map(), t: 0, off: false, CAP: 24, IDS: ['ridgeback', 'halcyon', 'kodiak', 'lumen', 'sable', 'hauler'], pm: null, rm: null, gm: null,
+  e: new THREE.Euler(0, 0, 0, 'YXZ'), q: new THREE.Quaternion(), m: new THREE.Matrix4(), p: new THREE.Vector3(), s: new THREE.Vector3(1, 1, 1), d: new THREE.Vector3(), c: new THREE.Color() };
+function trafMax() { return S.quality === 'low' ? 9 : 16; }
+function trafTop(r) { return r === highway || r === ISL.hwy ? 25 : r.ring || r === connector ? 21 : 17; }
+// one kind of car as three shapes: the paint (each car its own colour), everything else with its colours baked in, and the lights
+function trafKind(spec) {
+  const m = buildCar(spec, 0xffffff, 2, 0xf2f0ea, 0); scene.remove(m.group); scene.remove(m.shadow); m.shadow.geometry.dispose();
+  m.detail.visible = false; m.lo.visible = true; for (const w of m.wheels) w.pivot.visible = false;
+  const root = new THREE.Group(); root.add(m.group); const j = bakeMerge(root, root); if (!j) return null;
+  const paintG = [], restG = [], glowG = [], col = TRAF.c, grey = new THREE.Color(0x8a9098);
+  const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } if (g.attributes.uv) g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+  for (const me of j.children) { const mt = me.material, g = me.geometry;
+    if (mt === m.paint) { if (g.attributes.uv) g.deleteAttribute('uv'); if (g.attributes.color) g.deleteAttribute('color'); paintG.push(g); continue; }
+    if (mt.emissive && mt.emissive.getHex() !== 0 && (mt.emissiveIntensity ?? 1) > 0.3) glowG.push(tint(g, col.copy(mt.emissive)));
+    else { col.copy(mt.color); if ((mt.metalness ?? 0) > 0.6) col.lerp(grey, 0.5); restG.push(tint(g, col)); } }
+  // plain round wheels (a real wheel is 5,700 triangles)
+  for (const w of m.wheels) { const p = w.pivot.position, r = w.r, wd = (w.front ? spec.tw[0] : spec.tw[1]) || 0.26;
+    restG.push(tint(new THREE.CylinderGeometry(r, r, wd, 14).rotateZ(Math.PI / 2).translate(p.x, p.y, p.z).toNonIndexed(), col.set(0x0c0c0e)));
+    restG.push(tint(new THREE.CylinderGeometry(r * 0.6, r * 0.6, wd + 0.03, 10).rotateZ(Math.PI / 2).translate(p.x, p.y, p.z).toNonIndexed(), col.set(0x80858d))); }
+  if (!paintG.length || !restG.length) return null;
+  if (!TRAF.pm) { TRAF.pm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.45, envMapIntensity: 0.9 }); TRAF.rm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.6 }); TRAF.gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); }
+  const mk = (geos, mat, cast) => { const im = new THREE.InstancedMesh(mergeGeometries(geos, false), mat, TRAF.CAP); im.count = 0; im.visible = false; im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = false; im.userData.nw = 1; scene.add(im); return im; };
+  const K = { spec, paint: mk(paintG, TRAF.pm, true), rest: mk(restG, TRAF.rm, false), glow: glowG.length ? mk(glowG, TRAF.gm, false) : null, n: 0 };
+  for (let i = 0; i < TRAF.CAP; i++) K.paint.setColorAt(i, col.set(0xffffff)); return K;
+}
+// where an open road stops: the road it runs into there (null at a dead end)
+function trafEnd(r, e) { const k = r.pri + (e ? 0.5 : 0); let L = TRAF.ends.get(k); if (L !== undefined) return L; L = null;
+  const p = r.pts[e ? r.N - 1 : 0], cx = Math.floor(p.x / RG), cz = Math.floor(p.z / RG); let bd = 16 * 16;
+  if (r.pri !== undefined) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = rgl(cx + a, cz + b); if (l) for (const o of l) { if (o.road === r || o.road.runway) continue; const d = (o.x - p.x) ** 2 + (o.z - p.z) ** 2; if (d < bd) { bd = d; L = { r: o.road, i: o.pi }; } } }
+  TRAF.ends.set(k, L); return L; }
+function trafSpawn(me) {
+  const pv = player.vel.length(), ang = pv > 8 && !FOOT.on && Math.random() < 0.65 ? Math.atan2(player.vel.x, player.vel.y) + (Math.random() - 0.5) * 2 : Math.random() * 6.283, d = 300 + Math.random() * 380, sx = me.x + Math.sin(ang) * d, sz = me.z + Math.cos(ang) * d;
+  let r = null, i = 0, n = 0; const cx = Math.floor(sx / RG), cz = Math.floor(sz / RG);
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const l = rgl(cx + a, cz + b); if (l) for (const p of l) { if (p.road.runway || p.road.len < 300 || p.road.pri === undefined) continue; n++; if (Math.random() * n < 1) { r = p.road; i = p.pi; } } }
+  if (!r && ISL.ok && inIsl(sx, sz, 150)) for (const P of [ISL.hwy, ...ISL.roads]) for (let k = 2; k < P.N - 2; k += 3) { const p = P.pts[k]; if ((p.x - sx) ** 2 + (p.z - sz) ** 2 > 110 * 110) continue; n++; if (Math.random() * n < 1) { r = P; i = k; } }
+  if (!r) return false;
+  const p = r.pts[i], sd = r.side[i], t = r.tang[i], dd = Math.hypot(p.x - me.x, p.z - me.z); if (dd < 260 || dd > 780 || p.y < WATER + 0.4) return false;
+  for (const o of TRAF.list) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < 55 * 55) return false;
+  for (const o of TRAF.real) if ((o.pos.x - p.x) ** 2 + (o.pos.y - p.z) ** 2 < 55 * 55) return false;
+  const hw = r.hw || SR, dir = Math.random() < 0.5 ? 1 : -1, k = (Math.random() * TRAF.kinds.length) | 0, truck = TRAF.kinds[k].spec.id === 'hauler', kv = (truck ? 0.72 : 0.84) + Math.random() * 0.26;
+  const town = TOWNS.some(T => (p.x - T.x) ** 2 + (p.z - T.z) ** 2 < (T.R + 80) ** 2), parked = TRAF.list.filter(o => o.park).length;
+  let park = !truck && r.pri !== undefined && i > 15 && i < r.N - 16 && parked < trafMax() * 0.4 && Math.random() < (town ? 0.5 : 0.07), lane = -hw * 0.5; // a minus lane is the right-hand side of the road
+  if (park) { lane = -(hw + 0.35); const x = p.x + sd.x * lane * dir, z = p.z + sd.z * lane * dir; if (JUNCS.some(J => (J.x - x) ** 2 + (J.z - z) ** 2 < 45 * 45) || solidAt(x, groundAt(x, z) + 0.8, z, 2.3)) { park = false; lane = -hw * 0.5; } }
+  const x = p.x + sd.x * lane * dir, z = p.z + sd.z * lane * dir;
+  TRAF.list.push({ k, r, f: i, dir, lane, kv, top: trafTop(r) * kv, v: park ? 0 : trafTop(r) * kv * 0.8, park, col: new THREE.Color(NPC_COLS[(Math.random() * NPC_COLS.length) | 0]), x, z, y: park ? groundAt(x, z) : p.y, h: Math.atan2(t.x * dir, t.z * dir), pit: 0, born: S.time });
+  return true;
+}
+// a light car becomes a real one, right where it is and as fast as it was going
+function trafReal(c) {
+  const K = TRAF.kinds[c.k], car = new Car(K.spec, c.col.getHex(), 'Traffic', false, 2, 0xf2f0ea, 0); car.placeAt(c.x, c.z, c.h);
+  car.vel.set(Math.sin(c.h) * c.v, Math.cos(c.h) * c.v); car.vF = c.v; if (c.park) car.m.driver.forEach(m => m.visible = false);
+  car.npc = { mode: c.park ? 'parked' : 'drive', r: c.r, i: clamp(Math.round(c.f), 0, c.r.N - 1), dir: c.dir, lane: c.lane, top: c.top, born: S.time, traf: 1 };
+  car.traf = { k: c.k, col: c.col, kv: c.kv, park: c.park, x: c.x, z: c.z, bad: 0 }; cars.push(car); TRAF.real.push(car); TRAF.list.splice(TRAF.list.indexOf(c), 1); return car;
+}
+// a real traffic car that nobody touched goes back to a light one
+function trafLight(car) {
+  const n = car.npc, T = car.traf; TRAF.list.push({ k: T.k, r: n.r, f: n.i, dir: n.dir, lane: n.lane, kv: T.kv, top: n.top, v: T.park ? 0 : Math.max(0, car.vF), park: T.park, col: T.col, x: car.pos.x, z: car.pos.y, y: car.y, h: car.h, pit: 0, born: S.time });
+  car.dispose(); cars = cars.filter(k => k !== car); TRAF.real.splice(TRAF.real.indexOf(car), 1);
+}
+function trafClear() { for (const c of TRAF.real) if (cars.includes(c) && c.npc && !c.isPlayer) { c.dispose(); cars = cars.filter(k => k !== c); } TRAF.real.length = 0; TRAF.list.length = 0; for (const K of TRAF.kinds) { K.paint.visible = K.rest.visible = false; if (K.glow) K.glow.visible = false; } }
+function updateTraf(dt) {
+  if (S.mode !== 'sandbox' || S.state !== 'sandbox' || !player || TRAF.off) return;
+  if (TRAF.ki < TRAF.IDS.length) { const id = TRAF.IDS[TRAF.ki++], sp = SPECS.find(s => s.id === id), K = sp && trafKind(sp); if (K) TRAF.kinds.push(K); } // one kind of car is made ready per frame
+  if (!TRAF.kinds.length) return;
+  const me = mapMe(), L = TRAF.list, k6 = 1 - Math.exp(-dt * 6), k8 = 1 - Math.exp(-dt * 8);
+  TRAF.t -= dt; if (TRAF.t <= 0) { TRAF.t = 0.2; for (let q = 0; q < 2; q++) if (L.length + TRAF.real.length < trafMax()) trafSpawn(me); }
+  // the real ones: back to light when left alone, cleared away when wrecked or lost and far behind
+  for (let q = TRAF.real.length - 1; q >= 0; q--) { const c = TRAF.real[q], n = c.npc, T = c.traf;
+    if (!cars.includes(c) || !n || c.isPlayer || n.mine) { TRAF.real.splice(q, 1); continue; }
+    const d = Math.hypot(c.pos.x - me.x, c.pos.y - me.z), p = n.r.pts[n.i], onRoad = T.park ? Math.hypot(c.pos.x - T.x, c.pos.y - T.z) < 1.2 : Math.hypot(c.pos.x - p.x, c.pos.y - p.z) < (n.r.hw || SR) + 2;
+    const well = !c.wreck && c.onGround && !c.inWater && n.mode === (T.park ? 'parked' : 'drive') && (T.park || c.m.driver[0].visible !== false) && onRoad;
+    if (well && d > 80 && S.time - n.born > 3 && !cars.some(o => o !== c && !o.traf && (o.pos.x - c.pos.x) ** 2 + (o.pos.y - c.pos.y) ** 2 < 30 * 30)) trafLight(c);
+    else if (!well && (d > 500 || (T.bad += dt) > 200 && d > 150)) { c.dispose(); cars = cars.filter(k => k !== c); TRAF.real.splice(q, 1); } }
+  // the light ones
+  let made = 0;
+  for (let q = L.length - 1; q >= 0; q--) { const c = L[q], r = c.r, N = r.N, sp = r.len / N; let gone = false;
+    if (!c.park) {
+      const i0 = clamp(Math.floor(c.f), 0, N - 1), ja = i0 + c.dir * Math.max(2, Math.round(20 / sp)), ia = r.closed ? ((ja % N) + N) % N : clamp(ja, 0, N - 1), t0 = r.tang[i0], t1 = r.tang[ia];
+      let want = c.top * clamp(1 - (1 - (t0.x * t1.x + t0.z * t1.z)) * 6, 0.4, 1);
+      if (!r.closed) { const de = (c.dir > 0 ? N - 1 - c.f : c.f) * sp; if (de < 45) want = Math.min(want, 5 + de * 0.22); }
+      for (const o of L) { if (o === c || o.r !== r || o.dir !== c.dir || o.park) continue; let g = (o.f - c.f) * c.dir; if (r.closed && g < 0) g += N; g *= sp; if (g > 0 && g < 10 + c.v * 1.6) want = Math.min(want, g < 9 ? 0 : o.v * 0.95); }
+      c.v += clamp(want - c.v, -10 * dt, 3.2 * dt); c.f += c.dir * c.v * dt / sp;
+      if (r.closed) c.f = ((c.f % N) + N) % N;
+      else if (c.f >= N - 1 || c.f <= 0) { const E = trafEnd(r, c.f <= 0 ? 0 : 1);
+        if (E) { c.r = E.r; c.f = E.i; c.dir = E.r.closed ? (Math.random() < 0.5 ? 1 : -1) : E.i < 30 ? 1 : E.i > E.r.N - 31 ? -1 : Math.random() < 0.5 ? 1 : -1; c.lane = -(E.r.hw || SR) * 0.5; c.top = trafTop(E.r) * c.kv; c.v = Math.min(c.v, 6); }
+        else { c.dir = -c.dir; c.f = clamp(c.f, 0, N - 1); c.v = 1; if ((c.x - me.x) ** 2 + (c.z - me.z) ** 2 > 170 * 170) gone = true; } }
+      const R = c.r, M = R.N, i = clamp(Math.floor(c.f), 0, M - 1), i1 = R.closed ? (i + 1) % M : Math.min(i + 1, M - 1), fr = c.f - i, a = R.pts[i], b = R.pts[i1], sd = R.side[i], tg = R.tang[i];
+      const tx = a.x + (b.x - a.x) * fr + sd.x * c.lane * c.dir, tz = a.z + (b.z - a.z) * fr + sd.z * c.lane * c.dir;
+      c.x += (tx - c.x) * k6; c.z += (tz - c.z) * k6; c.h += angDiff(Math.atan2(tx + tg.x * c.dir * 5 - c.x, tz + tg.z * c.dir * 5 - c.z), c.h) * k8;
+      const near = (c.x - me.x) ** 2 + (c.z - me.z) ** 2 < 280 * 280, y = near ? groundAt(c.x, c.z) : a.y + (b.y - a.y) * fr; c.y += (y - c.y) * (near ? 1 - Math.exp(-dt * 14) : 1);
+      c.pit += (-Math.atan((b.y - a.y) / (R.len / M) * c.dir) - c.pit) * k6;
+    }
+    const dx = c.x - me.x, dz = c.z - me.z, d2 = dx * dx + dz * dz;
+    if (gone || d2 > 880 * 880) { L.splice(q, 1); continue; }
+    // close to you, or to any real car: time to be real
+    // (on foot: within 36 m. Driving: touching distance, or on a line that passes within 4.5 m of you in the next 1.2 s, so a car that only goes by in the other lane stays light)
+    let real = d2 < (FOOT.on ? 36 * 36 : TRAF.kinds[c.k].spec.len > 6 ? 6.5 * 6.5 : 5 * 5);
+    if (!real && !FOOT.on && d2 < 110 * 110) { const vx = Math.sin(c.h) * c.v - player.vel.x, vz = Math.cos(c.h) * c.v - player.vel.y, vv = vx * vx + vz * vz, tt = vv > 1 ? clamp(-(dx * vx + dz * vz) / vv, 0, 1.2) : 0; real = (dx + vx * tt) ** 2 + (dz + vz * tt) ** 2 < 4.5 * 4.5; }
+    if (!real && d2 < 150 * 150) for (const o of cars) { if (o === player) continue; const ex = o.pos.x - c.x, ez = o.pos.y - c.z, rr = 13 + (Math.abs(o.vF) + c.v) * 0.3; if (ex * ex + ez * ez < rr * rr) { real = true; break; } }
+    if (real) { if (made < 2 && (TRAF.real.length < 8 || d2 < 16 * 16)) { trafReal(c); made++; } else if (TRAF.real.length >= 8 && d2 > 60 * 60) L.splice(q, 1); }
+  }
+  // draw: every kind in three draws, only the cars that can be in the picture
+  const cp = camera.position, fw = camera.getWorldDirection(TRAF.d); for (const K of TRAF.kinds) K.n = 0;
+  for (const c of L) { const K = TRAF.kinds[c.k], dx = c.x - cp.x, dz = c.z - cp.z, d2 = dx * dx + dz * dz; if (K.n >= TRAF.CAP || d2 > 750 * 750 || (d2 > 70 * 70 && dx * fw.x + dz * fw.z < -0.3 * Math.sqrt(d2))) continue;
+    TRAF.m.compose(TRAF.p.set(c.x, c.y, c.z), TRAF.q.setFromEuler(TRAF.e.set(c.pit, c.h, 0, 'YXZ')), TRAF.s);
+    K.paint.setMatrixAt(K.n, TRAF.m); K.rest.setMatrixAt(K.n, TRAF.m); if (K.glow) K.glow.setMatrixAt(K.n, TRAF.m); K.paint.setColorAt(K.n, c.col); K.n++; }
+  for (const K of TRAF.kinds) for (const im of [K.paint, K.rest, K.glow]) { if (!im) continue; im.count = K.n; im.visible = K.n > 0; if (K.n) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } }
+}
 function spawnResident() {
   if (!player) return; const px = FOOT.on ? FOOT.x : player.pos.x, pz = FOOT.on ? FOOT.z : player.pos.y;
   const cand = DOORS.filter(D => { const d = Math.hypot(D[0] - px, D[1] - pz); return !D.n35 && d > 60 && d < 320 && !LIFE.npcs.some(n => n.door === D); }); if (!cand.length) return;
@@ -11024,7 +11139,7 @@ function spawnResident() {
   const cx = D[0] + dx / dl * Math.min(7, dl * 0.4), cz = D[1] + dz / dl * Math.min(7, dl * 0.4);
   const specs = SPECS.filter(s => !s.noAI && s.id !== 'wisp' && s.id !== 'firetruck' && s.id !== 'ambulance'), slows = SPECS.filter(s => s.slow), spec = Math.random() < 0.13 ? slows[(Math.random() * slows.length) | 0] : specs[(Math.random() * specs.length) | 0];
   const car = new Car(spec, NPC_COLS[(Math.random() * NPC_COLS.length) | 0], 'Resident', false, 2, 0xf2f0ea, 0); car.placeAt(cx, cz, Math.atan2(t.x, t.z)); car.m.driver.forEach(m => m.visible = false);
-  const dir = Math.random() < 0.5 ? 1 : -1; car.npc = { mode: 'parked', r: nr.r, i: nr.i, dir, lane: 2.6, top: 13 + Math.random() * 6, born: S.time };
+  const dir = Math.random() < 0.5 ? 1 : -1; car.npc = { mode: 'parked', r: nr.r, i: nr.i, dir, lane: -2.6, top: 13 + Math.random() * 6, born: S.time };
   cars.push(car);
   const rig = makeRig(NPC_COLS[(Math.random() * NPC_COLS.length) | 0], 0x2b2e36, [0xc99a78, 0x8d5a3b, 0xf1c9a5, 0x5c3a24][(Math.random() * 4) | 0], [0x3a2618, 0x111111, 0xd8b25a, 0x7a3b1a][(Math.random() * 4) | 0]); rig.root.visible = true;
   const st = { x: D[0], z: D[1], y: groundAt(D[0], D[1]), h: Math.atan2(cx - D[0], cz - D[1]), spd: 0, phase: 0, ground: true, lean: 0 };
@@ -11034,8 +11149,8 @@ function spawnService(px, pz) {
   const nr = nearestRoad(px, pz); if (!nr.r || nr.d > 400) return; const r = nr.r, off = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 60), k = r.closed ? ((nr.i + Math.round(off)) % r.N + r.N) % r.N : clamp(nr.i + Math.round(off), 0, r.N - 1), q = r.pts[k], t = r.tang[k];
   const pick = Math.random(), id = pick < 0.35 ? 'firetruck' : pick < 0.7 ? 'ambulance' : 'hauler', spec = SPECS.find(s => s.id === id);
   const col = id === 'firetruck' ? 0xc81e1e : id === 'ambulance' ? 0xf4f4f0 : [0x1d5fd6, 0x2b2f35, 0xf2f0ea, 0x1f8a5b][(Math.random() * 4) | 0];
-  const dir = off > 0 ? -1 : 1, car = new Car(spec, col, id === 'hauler' ? 'Truck' : 'Emergency', false, 2, id === 'ambulance' ? 0xd8331f : 0xf2f0ea, 0); car.placeAt(q.x + r.side[k].x * 2.6 * dir, q.z + r.side[k].z * 2.6 * dir, Math.atan2(t.x * dir, t.z * dir));
-  car.npc = { mode: 'drive', r, i: k, dir, lane: 2.6, top: id === 'hauler' ? 17 : 24, born: S.time }; car.svc = id !== 'hauler'; cars.push(car); LIFE.svc.push(car);
+  const dir = off > 0 ? -1 : 1, car = new Car(spec, col, id === 'hauler' ? 'Truck' : 'Emergency', false, 2, id === 'ambulance' ? 0xd8331f : 0xf2f0ea, 0); car.placeAt(q.x - r.side[k].x * 2.6 * dir, q.z - r.side[k].z * 2.6 * dir, Math.atan2(t.x * dir, t.z * dir));
+  car.npc = { mode: 'drive', r, i: k, dir, lane: -2.6, top: id === 'hauler' ? 17 : 24, born: S.time }; car.svc = id !== 'hauler'; cars.push(car); LIFE.svc.push(car);
 }
 function npcDrive(c) {
   const n = c.npc; if (n.mode !== 'drive') { c.input.t = 0; c.input.b = 0; c.input.s = 0; c.input.hb = 1; c.vel.multiplyScalar(n.mode === 'out' ? 0.985 : 0.6); c.av *= 0.9; return; }
@@ -11045,7 +11160,9 @@ function npcDrive(c) {
   if (!r.closed && (j === 0 || j === N - 1) && Math.sqrt(bd) < 12) n.dir = -n.dir;
   const q = r.pts[j], sd = r.side[j], tx = q.x + sd.x * n.lane * n.dir, tz = q.z + sd.z * n.lane * n.dir;
   let e = angDiff(Math.atan2(tx - c.pos.x, tz - c.pos.y), c.h); c.input.s = clamp(-e * 2.2, -1, 1);
-  const want = n.top * (1 - Math.min(0.6, Math.abs(e) * 1.5)); c.input.t = c.vF < want ? 0.6 : 0; c.input.b = c.vF > want + 3 ? 0.5 : 0; c.input.hb = 0;
+  let want = n.top * (1 - Math.min(0.6, Math.abs(e) * 1.5));
+  { const sh = Math.sin(c.h), ch = Math.cos(c.h), look = 7 + Math.max(0, c.vF) * 1.3; for (const o of cars) { if (o === c) continue; const dx = o.pos.x - c.pos.x, dz = o.pos.y - c.pos.y, fw = dx * sh + dz * ch; if (fw < 1 || fw > look + o.hl || Math.abs(dx * ch - dz * sh) > c.hw + o.hw + 0.3 || Math.abs(o.y - c.y) > 3) continue; want = Math.min(want, fw < c.hl + o.hl + 3.5 ? 0 : Math.max(0, o.vel.x * sh + o.vel.y * ch) * 0.9); } } // v0.58
+  c.input.t = c.vF < want ? 0.6 : 0; c.input.b = want <= 0 ? (c.vF > 0.2 ? 1 : 0) : c.vF > want + 3 ? 0.5 : 0; c.input.hb = 0;
 }
 // ---- police: they come when you rob or shoot, chase you for a while, and bust you if you stop near them ----
 function spawnCop() {
@@ -11773,7 +11890,7 @@ function updateArmy(dt, px, pz) {
   armyRun(dt, px, pz);
 }
 function clearLife() {
-  postsClear(); clrClear(); navOff(); // v0.54, v0.56.2, v0.57
+  postsClear(); clrClear(); navOff(); trafClear(); // v0.54, v0.56.2, v0.57, v0.58
   armyClear(); // v0.47
   for (const c of LIFE.police) if (c.cop && c.cop.off) copOfficerIn(c);
   for (const L of LIFE.loose) dropRig(L.rig, L.st); LIFE.loose.length = 0; if (FOOT.ride) FOOT.ride = 0;
@@ -12029,7 +12146,7 @@ function frame() {
   TU.uTime.value += dt; clouds.material.uniforms.uTime.value = TU.uTime.value; clouds.position.copy(camera.position); sky.position.set(camera.position.x, 0, camera.position.z);
   if (live) { updateGuns(dt); updateCombat(dt); updateMovie(dt); } else { updateHealth(0); buzzAudio(0); }
   updateParts(dt);
-  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); updateNav(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateAP(dt);
+  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); updateNav(dt); updateTraf(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateAP(dt);
   updateGrass();
   if (gradePass) { const sp = player && live ? Math.abs(player.vF) : 0; gradePass.uniforms.uSpeed.value = lerp(gradePass.uniforms.uSpeed.value, clamp((sp - 15) / 60, 0, 1) ** 1.3 * (S.camMode >= 2 ? 0.65 : 1), Math.min(1, dt * 3)); /* v0.41: from about 35 mph */ gradePass.uniforms.uTime.value = S.time; }
   if (live && player) { speedTraps(); wrongWay(dt); }
@@ -12236,7 +12353,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.57';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.58';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -13264,7 +13381,7 @@ $('start').disabled = false; buildMenu();
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
