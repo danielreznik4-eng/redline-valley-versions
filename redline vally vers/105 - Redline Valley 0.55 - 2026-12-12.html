@@ -274,7 +274,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.55.1</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.55</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -284,7 +284,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.55.1 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.55 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -11255,20 +11255,6 @@ function ragUpdate(R, st, dt) { // returns false once they have got back up
   return true;
 }
 function dropRig(R, st) { ragEnd(R, st, false); scene.remove(R.root); }
-// v0.55.1: another player on foot. Their place arrives only a few times a second, and the figure used to be put straight onto the last
-// packet: it stood in one spot and then jumped. Now it runs ahead of the packet (the way they are really going, at the speed they sent,
-// for at most 0.3 s) and eases there, like the cars of other players do. A big gap (got out somewhere else) is still a jump.
-function footGlide(R, fo, recv, dt) {
-  const s = R.st, x = num(fo[0]), z = num(fo[1]), y = num(fo[2]), h = num(fo[3]), spd = clamp(num(fo[4]), 0, 12), now = performance.now();
-  let N = R.net; const first = !N; if (first) N = R.net = { x, z, t: recv, recv, vx: Math.sin(h) * spd, vz: Math.cos(h) * spd };
-  if (recv !== N.recv) { N.recv = recv; const dx = x - N.x, dz = z - N.z, d = Math.hypot(dx, dz), el = (recv - N.t) / 1000;
-    if (d > 0.02) { const v = el > 0.03 && el < 1.5 ? Math.min(spd, 1.6 * d / el) : spd; N.vx = dx / d * v; N.vz = dz / d * v; N.x = x; N.z = z; N.t = recv; } // moved since the last packet
-    else if (el > 0.25 || spd < 0.3) { N.vx = N.vz = 0; N.x = x; N.z = z; } } // really standing (a repeated packet inside a quarter second proves nothing)
-  const age = Math.min(Math.max(now - N.t, 0) / 1000, 0.3), tx = N.x + N.vx * age, tz = N.z + N.vz * age;
-  if (first || Math.hypot(tx - s.x, tz - s.z) > 8 || Math.abs(y - s.y) > 4) { s.x = tx; s.z = tz; s.y = y; s.h = h; }
-  else { const k = 1 - Math.exp(-dt * 10); s.x += (tx - s.x) * k; s.z += (tz - s.z) * k; s.y += (y - s.y) * (1 - Math.exp(-dt * 14)); s.h += angDiff(h, s.h) * (1 - Math.exp(-dt * 12)); }
-  s.spd = spd; s.aim = s.gunOut = !!fo[5];
-}
 // ---- people on the town pavements: they stream in around you and walk up and down the street ----
 LIFE.walkers = [];
 const WALK_TOP = [0xd94848, 0x2f6fd0, 0x3f9b5a, 0xe0a030, 0x8a5cc8, 0xf2f0ea, 0x333840, 0x1f8a8a, 0xe86fa0, 0x6b4a2e];
@@ -11591,7 +11577,7 @@ function updateLife(dt) {
     for (const [id, p] of Net.players) { const st = p.st; if (!st || st.m !== 'sandbox') continue;
       if (st.fo) { seen.add(id); let R = LIFE.remoteRigs.get(id); if (!R) { R = makeRig(0xd0702f); R.root.visible = true; R.st = { x: 0, y: 0, z: 0, h: 0, spd: 0, phase: 0, ground: true, lean: 0 }; LIFE.remoteRigs.set(id, R); }
         const rg = !!st.fo[6]; if (rg && !R.st.rag) ragStart(R, R.st, (Math.random() - 0.5) * 6, 2, (Math.random() - 0.5) * 6, { hold: true }); if (!rg && R.st.rag) ragEnd(R, R.st, true);
-        if (R.st.rag) { ragUpdate(R, R.st, dt); R.net = null; } else { footGlide(R, st.fo, p.recv, dt); animateRig(R, R.st, dt); }
+        if (R.st.rag) ragUpdate(R, R.st, dt); else { Object.assign(R.st, { x: num(st.fo[0]), z: num(st.fo[1]), y: num(st.fo[2]), h: num(st.fo[3]), spd: num(st.fo[4]), aim: !!st.fo[5], gunOut: !!st.fo[5] }); animateRig(R, R.st, dt); }
         const rc = remotes.get(id); if (rc) rc.car.m.driver.forEach(m => m.visible = false); }
       else { const rc = remotes.get(id); if (rc) rc.car.m.driver.forEach(m => m.visible = true); }
       if (st.hit && st.hit.id === Net.myId && num(st.hit.n) > (LIFE.lastHitN[id] || 0)) { const dmg = clamp(num(st.hit.n) - (LIFE.lastHitN[id] || 0), 1, 4); LIFE.lastHitN[id] = num(st.hit.n); if (st.hit.x) {} else if (st.hit.k === 'g' && !FOOT.on) { const b0 = S.bx || 0; gunHitMe(cleanName(st.n), dmg); if ((S.bx || 0) !== b0) S.bxBy = [S.bx, id]; } else knockedOut(cleanName(st.n)); } }
@@ -11994,7 +11980,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.55.1';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.55';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -12096,11 +12082,8 @@ function getRoom() { if (roomNS === undefined) roomNS = (window.claude && window
 
 /* ---- v0.24 relay: when two players can't link up directly (common on home wifi), the game goes through a free public
    MQTT relay instead. Tiny MQTT 3.1.1 client over a secure WebSocket; the host listens on every relay it can reach. ---- */
-const RELAYS = (() => { try { const q = new URLSearchParams(location.search).get('mqtt'); if (q) return q.split(','); } catch (e) {} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; })(); // v0.55.1: the relay that was down in the Dec 12 test goes last
+const RELAYS = (() => { try { const q = new URLSearchParams(location.search).get('mqtt'); if (q) return q.split(','); } catch (e) {} return ['wss://test.mosquitto.org:8081/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt']; })();
 const RELAY_NS = 'rvalley-h7q2m9x4/', FREE_MAX = 12;
-// v0.55.1: wait for the relays, but not the whole nine seconds for one that is down: go on when every relay has answered,
-// or 1.2 s after two are linked (a late one still joins in when it answers)
-const relayWait = (tries, R) => Promise.race([Promise.all(tries), new Promise(r => setTimeout(r, 9500)), new Promise(r => { const t = setInterval(() => { if (R.links.length >= 2) { clearInterval(t); setTimeout(r, 1200); } }, 150); setTimeout(() => clearInterval(t), 9600); })]);
 function mqttConnect(url, onMsg, onClose) {
   return new Promise((res, rej) => {
     let ws; try { ws = new WebSocket(url, 'mqtt'); } catch (e) { rej(e); return; }
@@ -12146,7 +12129,7 @@ async function relayHostOpen(code) {
     if (d.st && typeof d.st === 'object' && Net.okSt(d.id, d.st)) Net.players.set(d.id, { st: d.st, recv: performance.now() });
     if (isNew) { Net.send(true); lobbyUI(); }
   }).then(l => { if (Net.relay !== R) { l.close(); return; } l.sub(up); R.links.push(l); }).catch(() => {}));
-  await relayWait(tries, R);
+  await Promise.race([Promise.all(tries), new Promise(r => setTimeout(r, 9500))]);
   if (!R.links.length) { await Promise.all(tries); }
   if (!R.links.length) throw new Error('relay');
   R.down = down;
@@ -12233,7 +12216,7 @@ const Net = {
     };
     const lost = () => { R.links = R.links.filter(l => l.open); if (!R.links.length && Net.relay === R && this.kind === 'free') netLost('Lost the connection to Free Play.'); };
     const tries = RELAYS.map(url => mqttConnect(url, onMsg, lost).then(l => { if (Net.relay !== R) { l.close(); return; } l.sub(RELAY_NS + 'free/+'); R.links.push(l); }).catch(() => {}));
-    await relayWait(tries, R);
+    await Promise.race([Promise.all(tries), new Promise(r => setTimeout(r, 9500))]);
     if (!R.links.length) await Promise.all(tries);
     if (!R.links.length || Net.relay !== R) { if (Net.relay === R) relayClose(); throw new Error('relay'); }
     await new Promise(r => setTimeout(r, 2500)); // listen a moment, then take the first room with space
