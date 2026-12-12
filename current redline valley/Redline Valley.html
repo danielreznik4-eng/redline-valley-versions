@@ -135,7 +135,7 @@ body:not(.dirtj) #tRace{display:none}
 #pMis .pmT{display:flex;justify-content:space-between;align-items:center;gap:10px}#pMis .pmT button{font-size:12px;padding:6px 10px}
 #pMisNow .now{margin-top:8px}#pMisL{max-height:min(220px,30vh);overflow:auto;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:1px;margin-top:6px}
 #pMisL .h{font-family:var(--display);letter-spacing:.06em;color:var(--dim);margin-top:6px}#pMisL .m{display:flex;gap:8px;color:var(--dim)}#pMisL .m i{font-style:normal;width:14px;flex:none;text-align:center}
-#pMisL .m.pk{cursor:pointer;border-radius:4px;padding:1px 4px;margin:0 -4px}#pMisL .m.pk:hover{background:rgba(255,255,255,.07)}#pMisL .m.ok{color:var(--green)}#pMisL .m.cur{color:#fff}#pMisL .m.cur i{color:var(--amber)}#pMisL .m em{font-style:normal;margin-left:auto;color:var(--green);white-space:nowrap}#pMisNow .now{color:var(--ink);background:rgba(255,193,94,.1);border-left:3px solid var(--amber);padding:5px 8px;margin:2px 0 4px;border-radius:4px}
+#pause{overflow-y:auto;overscroll-behavior:contain;place-items:start center;-webkit-overflow-scrolling:touch}#pause>.card{margin:auto 0}#pMisL .m.pk{cursor:pointer;border-radius:4px;padding:1px 4px;margin:0 -4px;width:calc(100% + 8px);text-align:left;background:none;border:0;font:inherit;color:inherit}#pMisL .m.pk.ok{color:var(--green)}#pMisL .m.pk.cur{color:#fff}#pMisL .m.pk:hover{background:rgba(255,255,255,.07)}#pMisL .m.ok{color:var(--green)}#pMisL .m.cur{color:#fff}#pMisL .m.cur i{color:var(--amber)}#pMisL .m em{font-style:normal;margin-left:auto;color:var(--green);white-space:nowrap}#pMisNow .now{color:var(--ink);background:rgba(255,193,94,.1);border-left:3px solid var(--amber);padding:5px 8px;margin:2px 0 4px;border-radius:4px}
 #goal span{display:block;font-family:var(--display);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
 #goal b{font-weight:600;font-size:15px;color:#fff}
 #goal em{font-style:normal;font-weight:700;font-size:14px;color:var(--green);margin-left:10px;white-space:nowrap}
@@ -283,7 +283,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56.2</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.56.3</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -293,7 +293,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.56.2 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.56.3 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -12101,7 +12101,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56.2';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.56.3';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -12702,7 +12702,7 @@ const _cv = new THREE.Vector3();
 function campWhere(T) {
   const me = mapMe(), dx = T.x - me.x, dz = T.z - me.z, d = Math.hypot(dx, dz); if (d < 40) return ' · here';
   camera.getWorldDirection(_cv); const a = Math.atan2(_cv.x * dz - _cv.z * dx, _cv.x * dx + _cv.z * dz) * 180 / Math.PI, A = Math.abs(a);
-  const side = a < 0 ? 'right' : 'left', dir = A < 25 ? 'ahead' : A < 70 ? 'ahead ' + side : A < 125 ? 'to the ' + side : 'behind you';
+  const side = a < 0 ? 'left' : 'right', dir = A < 25 ? 'ahead' : A < 70 ? 'ahead ' + side : A < 125 ? 'to the ' + side : 'behind you';
   return ' · ' + (T.n ? T.n + ' ' : '') + (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1) + ' km') + ' ' + dir;
 }
 function campBeam(T) {
@@ -12857,7 +12857,7 @@ function misPause() { // v0.56.1: the missions list in the Esc menu
   const box = $('pMis'); if (!box) return; const camp = CAMP.on, gl = !camp && S.mode === 'sandbox' && GOALS.list[GOALS.i];
   box.classList.toggle('hidden', !camp && !gl); if (!camp && !gl) return;
   $('pMisT').textContent = S.goalHide ? 'Show the mission card' : 'Hide the mission card';
-  const L = $('pMisL'); L.textContent = ''; const NW = $('pMisNow'); NW.textContent = ''; const add = (cls, html, to) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; (to || L).append(d); return d; };
+  const L = $('pMisL'); L.textContent = ''; const NW = $('pMisNow'); NW.textContent = ''; const add = (cls, html, to) => { const d = document.createElement(/\bpk\b/.test(cls) ? 'button' : 'div'); if (d.tagName === 'BUTTON') d.type = 'button'; d.className = cls; d.innerHTML = html; (to || L).append(d); return d; };
   if (!camp) { GOALS.list.forEach((G, k) => { const st = k < GOALS.i ? 'ok' : k === GOALS.i ? 'cur' : ''; add('m ' + st, `<i>${st === 'ok' ? '✓' : st ? '▶' : '○'}</i><span>${esc(G.txt())}</span><em>+$${G.pay.toLocaleString()}</em>`); }); return; }
   const i = campIdx(), crew = campCrew(), M = CAMP_M[i];
   if (M) add('now', `<b>Now · ${esc(M.t)}</b><br>${esc(M.txt())}`, NW); else add('now', crew ? 'Your friend has missions off' : CAMP.d.done.every(x => x) ? '<b>Campaign complete.</b> You are a Valley Legend. Pick any mission to play it again.' : 'No mission picked · you are just roaming', NW);
