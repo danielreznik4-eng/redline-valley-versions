@@ -283,7 +283,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.59</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.60</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -293,7 +293,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.59 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.60 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -1380,6 +1380,7 @@ const BOOTTIPS = ['Every car turns tighter now. Pull the handbrake to slow down 
 const BOOTP = async (pct, txt) => { const b = document.querySelector('#boot .ld i'); if (b) { b.style.animation = 'none'; b.style.width = Math.round(pct) + '%'; b.style.transition = 'width .25s'; } if (txt && $('bootTxt')) $('bootTxt').textContent = txt + ' ' + Math.round(pct) + '%'; const ch = txt && txt !== BOOTL; if (ch && $('bootTip')) { BOOTL = txt; $('bootTip').textContent = BOOTTIPS[BOOTN++ % BOOTTIPS.length]; } await new Promise(r => setTimeout(r, ch ? 30 : 0)); };
 await BOOTP(2, 'Shaping the hills…');
 const WORLD = 16384 * MS, HRES = 1600, CELL = WORLD / HRES, HW1 = HRES + 1, WATER = -4, WORLD_L = 16384;
+const CRAT = { list: [], u: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 0, 0)), mat: null, max: 16 }; // v0.59 bomb craters: x, z and the radius the terrain shader cuts away
 // v0.33 Fort Redline military base: a flat concrete pad with a runway, graded into the hills (filled in after the roads; read by groundAt, the terrain shader and the tree filter)
 const MIL = { ok: false, L: 520, W: 340, SK: 26, props: [], nukeT: -99, fireT: 0, nkSeq: 0, nkOut: null, uA: new THREE.Vector4(0, 0, 1, 0), uB: new THREE.Vector4(-1, -1, 0, 0) };
 function milUV(x, z) { const dx = x - MIL.cx, dz = z - MIL.cz; return [dx * MIL.c - dz * MIL.s, dx * MIL.s + dz * MIL.c]; }
@@ -1887,17 +1888,17 @@ const MEADOW_GLSL = `vec4 meadow(vec2 p){ vec2 q = mat2(0.7986,-0.6018,0.6018,0.
   t = mix(t, t * vec3(0.74,0.9,0.66), smoothstep(0.6, 0.82, l*0.8 + a*0.2) * 0.55);  // lush dark green
   return vec4(t, a*0.6 + l*0.4); }`;
 terrainMat.onBeforeCompile = sh => {
-  Object.assign(sh.uniforms, TU); sh.uniforms.uTunA = { value: TUN.boxA || [] }; sh.uniforms.uTunB = { value: TUN.boxB || [] }; sh.uniforms.uMilA = { value: MIL.uA }; sh.uniforms.uMilB = { value: MIL.uB }; sh.uniforms.uDrtA = { value: DIRT.uA }; sh.uniforms.uDrtB = { value: DIRT.uB }; sh.uniforms.uSwA = { value: ISL.swU };
+  Object.assign(sh.uniforms, TU); sh.uniforms.uCrA = { value: CRAT.u }; sh.uniforms.uTunA = { value: TUN.boxA || [] }; sh.uniforms.uTunB = { value: TUN.boxB || [] }; sh.uniforms.uMilA = { value: MIL.uA }; sh.uniforms.uMilB = { value: MIL.uB }; sh.uniforms.uDrtA = { value: DIRT.uA }; sh.uniforms.uDrtB = { value: DIRT.uB }; sh.uniforms.uSwA = { value: ISL.swU };
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSlope;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed,1.0)).xyz; vSlope = objectNormal.y;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP; varying float vSlope; uniform float uTime; uniform vec3 uSun; uniform vec4 uTunA[4]; uniform vec4 uTunB[4]; uniform vec4 uMilA; uniform vec4 uMilB; uniform vec4 uDrtA[4]; uniform vec4 uDrtB[4]; uniform vec4 uSwA[6];
+varying vec3 vWP; varying float vSlope; uniform float uTime; uniform vec3 uSun; uniform vec4 uTunA[4]; uniform vec4 uTunB[4]; uniform vec4 uMilA; uniform vec4 uMilB; uniform vec4 uDrtA[4]; uniform vec4 uDrtB[4]; uniform vec4 uSwA[6]; uniform vec4 uCrA[16];
 ${NOISE_GLSL}
 ${MEADOW_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 for (int q = 0; q < 4; q++) { vec2 dd = vWP.xz - uTunA[q].xz; float al = dot(dd, uTunB[q].xy), la = dot(dd, vec2(uTunB[q].y, -uTunB[q].x)), yy = vWP.y - (uTunA[q].y + al * uTunA[q].w);
   if (abs(al) < uTunB[q].z && abs(la) < uTunB[q].w && yy > -0.9 && yy < 16.5) discard; }
 { vec2 md = vWP.xz - uMilA.xy; if (abs(md.x * uMilA.z - md.y * uMilA.w) < uMilB.x && abs(md.x * uMilA.w + md.y * uMilA.z) < uMilB.y) discard; }
-for (int q = 0; q < 4; q++) { vec2 dd = vWP.xz - uDrtA[q].xy; if (abs(dot(dd, uDrtB[q].xy)) < uDrtA[q].z && abs(dd.x * uDrtB[q].y - dd.y * uDrtB[q].x) < uDrtA[q].w) discard; }`)
+for (int q = 0; q < 4; q++) { vec2 dd = vWP.xz - uDrtA[q].xy; if (abs(dot(dd, uDrtB[q].xy)) < uDrtA[q].z && abs(dd.x * uDrtB[q].y - dd.y * uDrtB[q].x) < uDrtA[q].w) discard; } for (int q = 0; q < 16; q++) { if (uCrA[q].z > 0.0 && length(vWP.xz - uCrA[q].xy) < uCrA[q].z) discard; }`)
     .replace('#include <map_fragment>', `vec2 uvR = mat2(0.7986,-0.6018,0.6018,0.7986) * vMapUv;
 vec4 g1 = texture2D(map, vMapUv), g3 = texture2D(map, uvR * 0.71 + vec2(0.13, 0.57)), g2 = texture2D(map, uvR * 0.23 + vec2(0.37, 0.71));
 g1 = mix(g1, g3, smoothstep(0.3, 0.7, vn(vWP.xz * 0.31))); // v0.47.3: two turned copies mixed in soft blobs, so the 8 m repeat does not show
@@ -2594,6 +2595,7 @@ function groundAt(x, z) {
   { const u = x * HARBOR.dx + z * HARBOR.dz; if (u > HARBOR.U0 - 2 && u < HARBOR.U1 + 4 && h < HARBOR.Y + 0.05 && Math.abs(z * HARBOR.dx - x * HARBOR.dz) < HARBOR.V) h = HARBOR.Y + 0.05; } // v0.36: the quay slab is ground right up to its edge
   h += SUB.lift(x, z); // v0.35: the suburb's streets and pavements lie just above the grass
   if (SKYQ > -1e8 && SKY.paths.length) { const sh = skyHit(x, z, SKYQ); if (sh) { if (sh.P.tun && SKYQ < h - 1 && h > sh.y + 3) return sh.y; if (sh.y > h) h = sh.y; } } // inside the tunnel the deck is the ground, not the hill above
+  if (CRAT.list.length) h += craterOff(x, z); // v0.59
   return h;
 }
 
@@ -3341,7 +3343,7 @@ const PLANES = (() => {
 })();
 /* ---- grass tufts and wildflowers: one instanced field that follows the camera, placed and coloured on the GPU ---- */
 const GRASS_MAX = 250;
-const grassU = { uOrigin: { value: new THREE.Vector2() }, uSp: { value: 0.7 }, uRad: { value: 80 }, uCam: { value: new THREE.Vector3() }, uHT: { value: heightTex }, uTime: TU.uTime };
+const grassU = { uCrA: { value: CRAT.u }, uOrigin: { value: new THREE.Vector2() }, uSp: { value: 0.7 }, uRad: { value: 80 }, uCam: { value: new THREE.Vector3() }, uHT: { value: heightTex }, uTime: TU.uTime };
 const grass = (() => {
   const pos = [], bld = [];
   for (let b = 0; b < 7; b++) {
@@ -3359,7 +3361,7 @@ const grass = (() => {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, grassU);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-attribute vec2 aOff; attribute float aBl; uniform vec2 uOrigin; uniform float uSp, uRad, uTime; uniform vec3 uCam; uniform sampler2D uHT; varying vec3 vGC; varying float vGY; varying float vFl;
+attribute vec2 aOff; attribute float aBl; uniform vec2 uOrigin; uniform float uSp, uRad, uTime; uniform vec3 uCam; uniform sampler2D uHT; uniform vec4 uCrA[16]; varying vec3 vGC; varying float vGY; varying float vFl;
 ${NOISE_GLSL}
 ${MEADOW_GLSL}
 vec2 terr(vec2 p){ vec2 f = clamp((p + ${(WORLD / 2).toFixed(1)}) / ${CELL.toFixed(1)}, vec2(0.0), vec2(${(HRES - 0.001).toFixed(3)})); ivec2 i = ivec2(floor(f)); vec2 t = fract(f);
@@ -3373,7 +3375,8 @@ vec2 hm = terr(wp);
 float sl = abs(terr(wp + vec2(3.0, 0.0)).r - hm.r) + abs(terr(wp + vec2(0.0, 3.0)).r - hm.r);
 float dd = length(wp - uCam.xz);
 float sandy = max(smoothstep(-1.6, -3.4, hm.r), smoothstep(3.2, 0.8, hm.r) * smoothstep(16200.0, 16900.0, length(wp)));
-float ok = smoothstep(0.0, 5.0, hm.g) * step(${(WATER + 0.5).toFixed(2)}, hm.r) * (1.0 - smoothstep(1.4, 2.6, sl)) * (1.0 - smoothstep(160.0, 220.0, hm.r)) * (1.0 - smoothstep(0.04, 0.4, sandy));
+float crk = 1.0; for (int q = 0; q < 16; q++) if (uCrA[q].z > 0.0 && length(wp - uCrA[q].xy) < uCrA[q].z * 1.5) crk = 0.0;
+float ok = crk * smoothstep(0.0, 5.0, hm.g) * step(${(WATER + 0.5).toFixed(2)}, hm.r) * (1.0 - smoothstep(1.4, 2.6, sl)) * (1.0 - smoothstep(160.0, 220.0, hm.r)) * (1.0 - smoothstep(0.04, 0.4, sandy));
 float dens = smoothstep(0.18, 0.5, vn(wp * 0.045) * 0.7 + vn(wp * 0.21) * 0.3);
 float sc = (0.6 + 0.8 * r3) * (1.0 - smoothstep(uRad * 0.45, uRad, dd)) * ok * dens;
 float an = r4 * 6.2832; float cs = cos(an), sn = sin(an);
@@ -7861,9 +7864,58 @@ function updateHealth(dt) {
 // a blast on the water: a tall column of white spray and a ring of it thrown outwards, and no mark left behind
 function blastSplash(x, z, R) { const n = Math.min(110, 26 + R * 4) | 0, k = clamp(R / 9, 0.7, 2.6);
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.random() * R * 0.22, col = i % 3 === 0, s = col ? 0.6 + Math.random() * 1.2 : 2.5 + Math.random() * 5 * k; emit(x + Math.cos(a) * r, WATER + 0.2, z + Math.sin(a) * r, Math.cos(a) * s, col ? 9 + Math.random() * 9 * k : 3 + Math.random() * 5 * k, Math.sin(a) * s, (0.9 + Math.random() * 0.8) * k, 1.1 + Math.random() * 0.9, 3); } }
+/* ---- v0.59 craters: bombs dig a bowl you can drive into, the nuke reshapes the ground (see CRAT next to the terrain shader) ---- */
+function craterProf(t, D, rim) { return t < 1 ? -D * (1 - t * t) : t < 1.45 ? rim * Math.sin(Math.PI * (t - 1) / 0.45) : 0; }
+function craterOff(x, z) { let lo = 0, hi = 0; for (const c of CRAT.list) { const dx = x - c.x, dz = z - c.z, e = c.R * 1.45; if (dx > e || dx < -e || dz > e || dz < -e) continue; const d = Math.hypot(dx, dz); if (d >= e) continue; const f = craterProf(d / c.R, c.D, c.rim); if (f < lo) lo = f; else if (f > hi) hi = f; } return lo < 0 ? lo : hi; }
+// open ground only: the ground you drive on is the terrain itself all round (no road, paving, bridge, deck, yard or track), and not under water
+function craterOk(x, z, R) {
+  const e = R * 1.5;
+  if (Math.abs(x - PAD.x) < PAD.half + e + 30 && Math.abs(z - PAD.z) < PAD.half + e + 30) return false; // the stunt pad is a slab, not ground
+  if (FL.on && flZone(x, z, e)) return false; if (inMil(x, z, e + 10)) return false; if (DIRT.ok && inDirt0(x, z, e + 6)) return false; if (inSub(x, z, e + 6)) return false; if (roadDist(x, z) < e + 9) return false;
+  for (let k = 0; k <= 8; k++) { const a = k * Math.PI / 4, r = k === 8 ? 0 : e, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, th = terrainH(px, pz); if (th < WATER + 0.6) return false; if (Math.abs(groundAt(px, pz) - th) > 0.25 || Math.abs(meshH(px, pz) - th) > 0.4) return false; }
+  return true;
+}
+function craterMat() { if (CRAT.mat) return CRAT.mat;
+  const t = ctex(256, 256, (c, w, h) => { c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h); speckle(c, w, h, 9000, ['#3a3a3a', '#bdbdbd', '#6a6a6a', '#e0e0e0'], 0.55, 3); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(30,30,30,${0.2 + Math.random() * 0.3})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 0, 7); c.fill(); } });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return CRAT.mat = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); }
+// the bowl's mesh: rings out from the middle, each point on the drawn ground plus dy(t), coloured from scorched black in the middle to thrown-up earth on the rim
+function craterGeo(x, z, R, TS, N, dy, soot) { const P = [], C = [], U = [], I = [];
+  for (let i = 0; i < TS.length; i++) { const t = TS[i]; for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2, wob = i > 0 && i < TS.length - 1 ? 1 + 0.04 * Math.sin(a * 3 + x) : 1, r = t * R * wob, px = Math.cos(a) * r, pz = Math.sin(a) * r;
+      P.push(px, meshH(x + px, z + pz) + dy(t), pz); U.push((x + px) / 3, (z + pz) / 3);
+      const k = t < 1 ? t * t : 1 - (t - 1) / 0.45 * 0.25; const s = soot ? clamp((t - 1.1) / 0.3, 0, 1) : 0; C.push((0.09 + 0.2 * k) * (1 - s) + 0.035 * s, (0.07 + 0.16 * k) * (1 - s) + 0.03 * s, (0.05 + 0.11 * k) * (1 - s) + 0.025 * s); if (i === 0) break; } }
+  const ring = i => i === 0 ? 0 : 1 + (i - 1) * N;
+  for (let j = 0; j < N; j++) I.push(0, ring(1) + (j + 1) % N, ring(1) + j);
+  for (let i = 1; i < TS.length - 1; i++) for (let j = 0; j < N; j++) { const a = ring(i) + j, b = ring(i) + (j + 1) % N, cc = ring(i + 1) + j, d = ring(i + 1) + (j + 1) % N; I.push(a, b, d, a, d, cc); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }
+function craterDel(c) { const k = CRAT.list.indexOf(c); if (k >= 0) CRAT.list.splice(k, 1); if (c.m) { scene.remove(c.m); c.m.geometry.dispose(); } CRAT.u[c.slot].set(0, 0, 0, 0); }
+function craterAdd(x, z, R) {
+  if (!craterOk(x, z, R)) return false;
+  for (const c of [...CRAT.list]) if (Math.hypot(c.x - x, c.z - z) < (c.R + R) * 1.45) craterDel(c); // a new hole on top of an old one: the new one wins
+  if (CRAT.list.length >= CRAT.max) craterDel(CRAT.list[0]);
+  const slot = CRAT.u.findIndex(v => v.z === 0); if (slot < 0) return false;
+  const c = { x, z, R, D: R * 0.42, rim: R * 0.09, slot };
+  const g = craterGeo(x, z, R, [0, 0.15, 0.3, 0.45, 0.6, 0.72, 0.84, 0.93, 1, 1.08, 1.17, 1.27, 1.36, 1.45], 32, t => craterProf(t, c.D, c.rim) + (t >= 1 ? 0.04 : 0));
+  const m = new THREE.Mesh(g, craterMat()); m.position.set(x, 0, z); m.receiveShadow = true; scene.add(m); c.m = m;
+  CRAT.u[slot].set(x, z, R * 0.99, 0); CRAT.list.push(c);
+  return true;
+}
+// the nuke: the ground itself is pushed down (cells of the height map), a raised rim round it; roads keep a causeway across, sites and the base are left alone
+function nukeCrater(x, z) { NUKE.cr = 0;
+  const Rn = 95, D = 22, rim = 5, e = Rn * 1.45, hd = heightTex.userData.data, gi = q => clamp(Math.round((q + WORLD / 2) / CELL), 1, HRES - 1);
+  const i0 = gi(x - e) - 1, i1 = gi(x + e) + 1, j0 = gi(z - e) - 1, j1 = gi(z + e) + 1;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * HW1 + i, px = -WORLD / 2 + i * CELL, pz = -WORLD / 2 + j * CELL, d = Math.hypot(px - x, pz - z); if (d >= e) continue;
+    if ((FL.on && flZone(px, pz, 10)) || inMil(px, pz, 10) || (DIRT.ok && inDirt0(px, pz, 20)) || inSub(px, pz, 20)) continue;
+    if (d < Rn * 1.25) hd[k * 2 + 1] = 0; // burnt: no grass in the bowl
+    let off = craterProf(d / Rn, D, rim) * (0.9 + 0.1 * Math.sin(i * 1.7 + j * 2.3)); off *= ss(9, 30, ROADD[k]); if (Math.abs(off) < 0.01) continue;
+    H[k] += off; RENDER_Y[k] += off; hd[k * 2] = RENDER_Y[k]; }
+  terrUpdate(i0, j0, i1, j1); heightTex.needsUpdate = true; NUKE.cr = 1;
+  const TS = []; for (let i = 0; i <= 24; i++) TS.push(i / 24 * 1.45); const m = new THREE.Mesh(craterGeo(x, z, Rn, TS, 96, () => 0.9, 1), craterMat()); m.position.set(x, 0, z); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); // bare earth over the scorch, so the bowl's shape shows
+  (NUKE.craters || (NUKE.craters = [])).push(m);
+}
 function explode(x, y, z, R, power, o = {}) {
   huntBlast(x, y, z, R);
-  boomFX(x, y, z, clamp(R / 7, 0.8, 3)); { const gy = groundAt(x, z), low = Math.max(6, R * 0.9); if (gy > WATER + 0.03) { if (!o.big && y - gy < low) addHole(x, gy + 0.04, z, 0, 1, 0, R * 0.32); } else if (y - WATER < low) blastSplash(x, z, R); }
+  boomFX(x, y, z, clamp(R / 7, 0.8, 3)); { const gy = groundAt(x, z), low = Math.max(6, R * 0.9); if (gy > WATER + 0.03) { if (!o.big && y - gy < low && !(R >= 12 && craterAdd(x, z, R * 0.34))) addHole(x, gy + 0.04, z, 0, 1, 0, R * 0.32); } else if (y - WATER < low) blastSplash(x, z, R); }
   let ev = null; if (!o.remote && !o.noNet) { ev = [++BOOM.exSeq, r10(x), r10(y), r10(z), R, power, Date.now(), 0, o.pj || 0]; BOOM.exOut.push(ev); if (BOOM.exOut.length > 24) BOOM.exOut.shift(); }
   // houses and buildings
   const cs = new Set(), g0x = Math.floor((x - R) / OG), g1x = Math.floor((x + R) / OG), g0z = Math.floor((z - R) / OG), g1z = Math.floor((z + R) / OG);
@@ -10469,6 +10521,7 @@ function nukeScorch(x, z) { const R = 250, i0 = Math.floor((x - R + WORLD / 2) /
   const tex = NUKE.tex; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   const sm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.94, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   sm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWy = position.y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <map_fragment>', `#include <map_fragment>\ndiffuseColor.a *= smoothstep(${(WATER + 0.3).toFixed(2)}, ${(WATER + 0.9).toFixed(2)}, vWy);`); };
+  const ob = sm.onBeforeCompile; sm.onBeforeCompile = sh => { ob(sh); sh.uniforms.uNc = { value: new THREE.Vector3(x, z, NUKE.cr ? 126 : -1) }; sh.vertexShader = sh.vertexShader.replace('vWy = position.y;', 'vWy = position.y; vNd = position.xz;').replace('varying float vWy;', 'varying float vWy; varying vec2 vNd;'); sh.fragmentShader = sh.fragmentShader.replace('varying float vWy;', 'varying float vWy; varying vec2 vNd; uniform vec3 uNc;').replace('#include <map_fragment>', '#include <map_fragment>\nif (uNc.z > 0.0) diffuseColor.a *= smoothstep(uNc.z, uNc.z + 14.0, length(vNd - uNc.xy));'); };
   const m = new THREE.Mesh(g, sm); m.renderOrder = 2; m.frustumCulled = false; scene.add(m); return m; }
 function nukeBlast(x, y, z, remote) {
   const gy = Math.max(groundAt(x, z), WATER), K = nukeKit(), g = new THREE.Group(); g.position.set(x, gy, z);
@@ -10476,7 +10529,7 @@ function nukeBlast(x, y, z, remote) {
   const ball = new THREE.Mesh(K.ball, new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 4.2, 1.6), transparent: true, fog: false })), cap = new THREE.Mesh(K.cap, smoke(0xc2b4a2)), stem = new THREE.Mesh(K.stem, smoke(0xb0a08c)), collar = new THREE.Mesh(K.collar, smoke(0xcfc2b0)), skirt = new THREE.Mesh(K.skirt, smoke(0xa8957a, true));
   const wave = () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, fog: false }), ring = new THREE.Mesh(K.ring, wave()), dome = new THREE.Mesh(K.dome, wave()); ring.add(dome);
   stem.material.side = THREE.DoubleSide; for (const m of [stem, skirt, collar, cap, ball, ring]) { m.frustumCulled = false; g.add(m); } scene.add(g);
-  NUKE.list.push({ g, ball, cap, stem, skirt, ring, collar, t: 0, x, y: gy, z, scorch: nukeScorch(x, z) });
+  nukeCrater(x, z); NUKE.list.push({ g, ball, cap, stem, skirt, ring, collar, t: 0, x, y: gy, z, scorch: nukeScorch(x, z) });
   // everything inside the fireball goes, houses fall across the whole blast, and it reaches you too if you are close
   explode(x, gy + 2, z, NUKE.R, 700, { self: true, remote, noNet: true, big: true, noHurt: true });
   if (remote) { const px = FOOT.on ? FOOT.x : player ? player.pos.x : 1e9, pz = FOOT.on ? FOOT.z : player ? player.pos.y : 1e9, py = FOOT.on ? FOOT.y : player ? player.y : 0, d = Math.hypot(px - x, py - gy, pz - z); if (d < NUKE.R * 1.4 && !FOOT.inside) hurt(700 * 0.7 * (1 - d / (NUKE.R * 1.4)), 'Caught in the blast!'); }
@@ -12353,7 +12406,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.59';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.60';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -13381,7 +13434,7 @@ $('start').disabled = false; buildMenu();
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { CRAT, craterAdd, craterOff, craterOk, nukeCrater, TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
