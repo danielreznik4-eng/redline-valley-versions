@@ -284,7 +284,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.66</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.67</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -294,7 +294,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.66 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.67 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -1557,7 +1557,7 @@ function islRas(S, x, z) { const fx = (x - ISL.X0 + ISL.M) / ISL.RS, fz = (z - I
 function islSD(x, z) { return ISL.sd ? islRas(ISL.sd, x, z) : -1e9; }
 const inIsl = (x, z, pad = 0) => ISL.ok && x > ISL.X0 - ISL.M && z < ISL.Z1 + ISL.M && islSD(x, z) > -pad;
 // past the valley's edge but still in bounds: on or near the island, or on the bridge to it
-const islZone = (x, z) => { if (x * x + z * z < LY(8400) ** 2 && Math.hypot(x, z) < LY(7000) + cstReach(x, z)) return true; if (!ISL.ok) return false; /* v0.65: and the headlands */ if (inIsl(x, z, 700)) return true; const B = ISL.br, s = (x - B.gx) * B.bx + (z - B.gz) * B.bz; return s > -50 && s < B.L && Math.abs((x - B.gx) * B.sx + (z - B.gz) * B.sz) < 80; };
+const islZone = (x, z) => { if (is2Zone(x, z)) return true; if (x * x + z * z < LY(8400) ** 2 && Math.hypot(x, z) < LY(7000) + cstReach(x, z)) return true; if (!ISL.ok) return false; /* v0.65: and the headlands */ if (inIsl(x, z, 700)) return true; const B = ISL.br, s = (x - B.gx) * B.bx + (z - B.gz) * B.bz; return s > -50 && s < B.L && Math.abs((x - B.gx) * B.sx + (z - B.gz) * B.sz) < 80; };
 // planes: how far from the middle of the island (they may fly within 5.8 km of it)
 const islAir = (x, z) => ISL.ok ? Math.hypot(x - ISL.cx, z - ISL.cz) : 1e9;
 // paved ground on the island (roads, the racetrack, car parks, the runway)
@@ -1672,6 +1672,20 @@ function cstOut(x, z) { const a = Math.atan2(z, x), th = (a * 180 / Math.PI + 36
   return cap * (1 - Math.exp(-D / cap)) * k; } // soft limit: no headland reaches the edge of the map or the new island's channel
 // a car, boat or plane may go out as far as the land does
 const cstReach = (x, z) => LY(cstOut(x / MS, z / MS));
+// v0.66: Gullwing Island, in the south-west corner of the sea, and the Fifteen Mile Bridge that reaches it from the giant runway.
+// IS2.zone: 400 m squares along the bridge and round the island (1 = on it or right by it, 2 = in the air near it), so the edge-of-the-world
+// rules leave cars and planes alone there.
+const IS2 = { ok: false, name: 'Gullwing Island', cx: -16625, cz: 16625, GA: 86, br: null, roads: [], tp: [], g: null, chunks: [], zone: new Map(), ZG: 400, vis: true };
+function is2R(a) { // how far the shore is from the island's middle in direction a (radians, atan2(z, x)); the shore stays 1.3 km inside the map's edge
+  const c = Math.cos(a), s = Math.sin(a);
+  let r = 1950 + (fbm(c * 1.5 + 5.1, s * 1.5 - 2.7, 4) - 0.5) * 1500 + (fbm(c * 4 + 1.3, s * 4 + 9.2, 3) - 0.5) * 560;
+  let cap = 3000; const lim = WORLD / 2 - 1300 - 16625; if (c < 0) cap = Math.min(cap, lim / -c); if (s > 0) cap = Math.min(cap, lim / s);
+  const k = cap * 0.75; if (r > k) r = k + (cap - k) * (1 - Math.exp(-(r - k) / (cap - k)));
+  return Math.max(900, r); }
+const is2D = (x, z) => is2R(Math.atan2(z - IS2.cz, x - IS2.cx)) - Math.hypot(x - IS2.cx, z - IS2.cz); // metres inland (minus: out at sea)
+const is2Cell = (x, z) => IS2.zone.get(Math.floor(x / IS2.ZG) * 4096 + Math.floor(z / IS2.ZG)) || 0;
+const is2Zone = (x, z) => IS2.ok && (Math.abs(x - IS2.cx) < 3600 && Math.abs(z - IS2.cz) < 3600 || is2Cell(x, z) === 1);
+const is2Air = (x, z) => IS2.ok && (Math.hypot(x - IS2.cx, z - IS2.cz) < 7000 || is2Cell(x, z) > 0);
 function terrainH(x, z) {
   const fx = clamp((x + WORLD / 2) / CELL, 0, HRES - 0.001), fz = clamp((z + WORLD / 2) / CELL, 0, HRES - 0.001);
   const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j, k = j * HW1 + i;
@@ -1756,7 +1770,7 @@ sideRoads.push(sideRoad([[62, 333], [60, 420], ...LP([[-40, 700], [40, 1060]])],
 sideRoads.push(sideRoad(LP([[2300, -700], [2800, -820], [3150, -600], [3300, -150], [3050, 250], [2600, 350], [2340, 200]]), 900, highway, highway)); // east mountain loop
 sideRoads.push(sideRoad(LP([[-2250, -400], [-2750, -300], [-3150, 100], [-3000, 600], [-2550, 700], [-2260, 500]]), 800, highway, highway)); // west mountain loop
 sideRoads.push(sideRoad(LP([[200, 2280], [400, 2800], [100, 3200], [-450, 3150], [-700, 2700], [-500, 2250]]), 800, highway, highway)); // south hills loop
-const RUNWAY = { R: 6550 * MS, W: 15, gates: [12, 192, 32, 70, 120, 145, 160, 225, 245, 285, 320, 355], outer: [15, 65, 195, 245, 100, 320], rampA: 330, L: 160, H: 32, RW: 13 };
+const RUNWAY = { R: 6550 * MS, W: 15, gates: [12, 192, 32, 70, 120, 145, 160, 225, 245, 285, 320, 355], outer: [15, 65, 195, 245, 100, 320, 86], rampA: 330, L: 160, H: 32, RW: 13 };
 // v0.8: the valley is twice as wide. An outer ring road, radial roads out from the highway, back roads, mountain loops and lake spurs (20 new roads)
 {
   const P = (a, r) => [Math.cos(a * Math.PI / 180) * r * MS, Math.sin(a * Math.PI / 180) * r * MS];
@@ -2686,7 +2700,7 @@ function groundAt(x, z) {
 /* ================= Sky road (v0.14.1) =================
    a 200 km straight, flat road in the sky: a ramp from the free-roam spawn climbs to it; it ends in a kicker with a 100 m gap,
    and the return road U-turns and runs back to the edge of the valley for one last jump in */
-function skyG(x, z) { const E = WORLD / 2 - 60; return Math.abs(x) < E && Math.abs(z) < E ? terrainH(x, z) : ringH(x, z) - 25; }
+function skyG(x, z) { const E = WORLD / 2 - 60; return Math.abs(x) < E && Math.abs(z) < E ? terrainH(x, z) : lerp(-64, ringH(x, z) - 25, passW((Math.atan2(z, x) * 180 / Math.PI + 360) % 360)); } // v0.66: past the map's edge it is open sea, except behind the mountain passes
 function skyPath(xs, zs) {
   const n = xs.length, P = { n, x: Float64Array.from(xs), z: Float64Array.from(zs), y: new Float64Array(n), sx: new Float32Array(n), sz: new Float32Array(n), tx: new Float32Array(n), tz: new Float32Array(n), s: new Float64Array(n), g: new Float32Array(n), w: new Float32Array(n).fill(SKY.HW) };
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let tx = P.x[b] - P.x[a], tz = P.z[b] - P.z[a]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; P.tx[i] = tx; P.tz[i] = tz; P.sx[i] = tz; P.sz[i] = -tx; if (i) P.s[i] = P.s[i - 1] + Math.hypot(P.x[i] - P.x[i - 1], P.z[i] - P.z[i - 1]); P.g[i] = skyG(P.x[i], P.z[i]); }
@@ -3720,20 +3734,20 @@ const HOUSES = (() => {
       const mk = (map, grp) => { for (const [k, list] of map) { const geos = list.map(g => { const h = g; if (!h.index) h.setIndex([...Array(h.attributes.position.count).keys()]); for (const a of Object.keys(h.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) h.deleteAttribute(a); if (!h.attributes.uv) h.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(h.attributes.position.count * 2), 2)); if (VC.has(k) && !h.attributes.color) tint(h, 0xffffff); if (!VC.has(k) && h.attributes.color) h.deleteAttribute('color'); return h; }); const m = new THREE.Mesh(mergeGeometries(geos, false), M[k]); m.castShadow = k !== 'glass' && k !== 'lamp'; m.receiveShadow = true; grp.add(m); let off = 0; for (const g of geos) { const n = g.attributes.position.count, h = HL[g.userData.hid]; if (h) h.parts.push([m, off, n]); off += n; } } };
       const prep = (h, k) => { if (!h.index) h.setIndex([...Array(h.attributes.position.count).keys()]); for (const a of Object.keys(h.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) h.deleteAttribute(a); if (!h.attributes.uv) h.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(h.attributes.position.count * 2), 2)); if (VC.has(k) && !h.attributes.color) tint(h, 0xffffff); if (!VC.has(k) && h.attributes.color) h.deleteAttribute('color'); return h; };
       const IG = { frame: [WIN.frame, M.trim], glass: [WIN.glass, M.glass], shutter: [WIN.shutter, M.shutter], picket: [PICKET, M.trim], shrub: [SHRUB, M.leafI] };
-      for (const c of cells.values()) { c.gd = new THREE.Group(); mk(c.det, c.gd);
-        for (const k in c.inst) { const L = c.inst[k]; if (!L.length) continue; const im = new THREE.InstancedMesh(IG[k][0], IG[k][1], L.length); L.forEach(([m, hex, hid], i) => { im.setMatrixAt(i, m); if (hex !== undefined) im.setColorAt(i, col.setHex(hex)); if (HL[hid]) HL[hid].inst.push([im, i]); }); im.castShadow = k !== 'glass'; im.receiveShadow = true; im.computeBoundingSphere(); c.gd.add(im); } c.gd.visible = false; scene.add(c.gd); c.det = c.inst = null; live.push(c); }
+      const fresh = []; for (const c of cells.values()) { if (!c.det) continue; c.gd = new THREE.Group(); mk(c.det, c.gd);
+        for (const k in c.inst) { const L = c.inst[k]; if (!L.length) continue; const im = new THREE.InstancedMesh(IG[k][0], IG[k][1], L.length); L.forEach(([m, hex, hid], i) => { im.setMatrixAt(i, m); if (hex !== undefined) im.setColorAt(i, col.setHex(hex)); if (HL[hid]) HL[hid].inst.push([im, i]); }); im.castShadow = k !== 'glass'; im.receiveShadow = true; im.computeBoundingSphere(); c.gd.add(im); } c.gd.visible = false; scene.add(c.gd); c.det = c.inst = null; live.push(c); fresh.push(c); }
       // v0.38: the far (simple) houses of each 4 km square are one mesh per material: three draw calls, where every 240 m cell used to
       // need three of its own. A cell that is near enough to show its detailed houses is blanked out of that mesh (its triangles get
       // no area) and put back when it is far again, so the picture is exactly what it was.
       const SUP = 16384, sups = new Map(); // v0.53.2: was 4096
-      for (const c of live) { const sk = Math.floor(c.x / SUP) + ',' + Math.floor(c.z / SUP); let s = sups.get(sk); if (!s) sups.set(sk, s = []); s.push(c); c.far = []; c.farOn = true; }
+      for (const c of fresh) { const sk = Math.floor(c.x / SUP) + ',' + Math.floor(c.z / SUP); let s = sups.get(sk); if (!s) sups.set(sk, s = []); s.push(c); c.far = []; c.farOn = true; }
       for (const cs of sups.values()) { const keys = new Set(); for (const c of cs) for (const k of c.lo.keys()) keys.add(k);
         for (const k of keys) { const geos = [], rng = [];
           for (const c of cs) { const list = c.lo.get(k); if (!list) continue; let ni = 0; for (const g of list) { prep(g, k); geos.push(g); ni += g.index.count; } rng.push([c, ni]); }
           const m = new THREE.Mesh(mergeGeometries(geos, false), M[k]); m.castShadow = true; m.receiveShadow = true; PERF.root.add(m);
           let off = 0; for (const g of geos) { const n = g.attributes.position.count, h = HL[g.userData.hid]; if (h) h.parts.push([m, off, n]); off += n; }
           m.userData.ix0 = m.geometry.index.array.slice(); let io = 0; for (const [c, ni] of rng) { c.far.push([m, io, io + ni]); io += ni; } } }
-      for (const c of live) c.lo = null;
+      for (const c of fresh) c.lo = null;
     },
     far(c, on) { if (c.farOn === on) return; c.farOn = on; for (const [m, i0, i1] of c.far) { const ix = m.geometry.index; if (on) ix.array.set(m.userData.ix0.subarray(i0, i1), i0); else ix.array.fill(0, i0, i1); ix.addUpdateRange(i0, i1 - i0); ix.needsUpdate = true; } },
     update(cam) { for (const c of live) { const near = (cam.x - c.x) ** 2 + (cam.z - c.z) ** 2 < 330 * 330; if (c.gd.visible !== near) { c.gd.visible = near; this.far(c, !near); } } },
@@ -5697,6 +5711,164 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
     const p = 1.5 + Math.max(0, rise) * wl - 10 * ss(cn - 120, cn + 150, rad) - 55 * ss(cn + 150, cn + 1000, rad), k = j * HW1 + i; if (p <= H[k]) continue;
     H[k] = p; RENDER_Y[k] = p - 0.06; hd[k * 2] = RENDER_Y[k]; if (p > WATER + 1) { GMASK[k] = 60; hd[k * 2 + 1] = 60; } n++; }
   if (n) { terrUpdate(g0, g0, g1, g1); heightTex.needsUpdate = true; } CST.cells = n; }
+/* ================= v0.66 Gullwing Island and the Fifteen Mile Bridge =================
+   Built here, after every seeded thing in the valley has been placed (so no house, tree or dock in the valley moves).
+   The sea floor in the south-west corner is raised into a hilly island with a ring road, a main street with a village, a lighthouse
+   on its highest headland and a pier with boats. The bridge leaves the giant runway in the south, runs out past the edge of the map
+   into the open sea, swings west and comes back in to the island's south shore: 24.14 km (15 miles) of deck. */
+{
+  const I = IS2, C = [I.cx, I.cz], hd = heightTex.userData.data, R = n35rng(660066);
+  // ---- the bridge's line: from the runway gate out to sea and round to the island ----
+  const ga = I.GA * Math.PI / 180, G0 = [Math.cos(ga) * (RUNWAY.R + RUNWAY.W), Math.sin(ga) * (RUNWAY.R + RUNWAY.W)];
+  const ctrl = [G0, [G0[0] + 40, G0[1] + 900], [1000, 19300], [-250, 21337], [-3500, 22540], [-7900, 22880], [-11900, 22560], [-14650, 21600], [-15600, 20647], [-15650, 18700]]; // 24.14 km in all
+  const cv = new THREE.CatmullRomCurve3(ctrl.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), M = 6000, raw = [];
+  for (let i = 0; i <= M; i++) raw.push(cv.getPoint(i / M));
+  // then straight on (north) until the deck is over land 60 m in from the beach
+  { const e = raw[M], t = raw[M].clone().sub(raw[M - 1]).normalize(); for (let s = 4; s < 3000; s += 4) { const p = e.clone().addScaledVector(t, s); raw.push(p); if (is2D(p.x, p.z) > 60) break; } }
+  let len = 0; const Lr = [0]; for (let i = 1; i < raw.length; i++) Lr.push(len += raw[i].distanceTo(raw[i - 1]));
+  const n = Math.round(len / 10) + 1, xs = [], zs = []; { let k = 0; for (let i = 0; i < n; i++) { const s = len * i / (n - 1); while (k < raw.length - 2 && Lr[k + 1] < s) k++; const p = raw[k].clone().lerp(raw[k + 1], (s - Lr[k]) / Math.max(1e-9, Lr[k + 1] - Lr[k])); xs.push(p.x); zs.push(p.z); } }
+  const LND = [xs[n - 1], zs[n - 1]], LT = [xs[n - 1] - xs[n - 2], zs[n - 1] - zs[n - 2]]; { const l = Math.hypot(LT[0], LT[1]); LT[0] /= l; LT[1] /= l; }
+  // ---- the island's roads: a main street from the bridge into the middle, and a ring road 380 m in from the shore ----
+  const street = []; for (let s = 0; s <= 1900; s += 4) street.push([LND[0] + LT[0] * s, LND[1] + LT[1] * s]);
+  const ring = []; for (let k = 0; k < 120; k++) { const a = k / 120 * Math.PI * 2, r = is2R(a) - 380; ring.push([C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r]); }
+  const mk = (pts, closed, step) => { const P = buildPath(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), closed, Math.round((() => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; })() / step)); P.w = SR; P.hw = SR; return P; };
+  const ST = mk(street.filter((p, i) => i % 25 === 0 || i === street.length - 1), false, 4), RG2 = mk(ring.filter((p, i) => i % 2 === 0), true, 4); I.roads = [ST, RG2]; I.street = ST; I.ring = RG2;
+  // the lighthouse goes on the headland that reaches furthest out on the open-sea side
+  let la = 0, lr = 0; for (let k = 0; k < 90; k++) { const a = (100 + k) * Math.PI / 180, r = is2R(a); if (r > lr) { lr = r; la = a; } }
+  const LH = I.lh = [C[0] + Math.cos(la) * (lr - 170), C[1] + Math.sin(la) * (lr - 170)];
+  // ---- the ground ----
+  const VS0 = 420, VS1 = 1500; // the village: this stretch of the main street
+  const RGd = new Map(); for (const P of I.roads) for (let i = 0; i < P.N; i += 2) { const p = P.pts[i], key = Math.floor(p.x / 64) * 4096 + Math.floor(p.z / 64); let l = RGd.get(key); if (!l) RGd.set(key, l = []); l.push([P, i]); }
+  const roadNear = (x, z) => { let bd = 1e18, bP = null, bi = 0; const cx = Math.floor(x / 64), cz = Math.floor(z / 64); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = RGd.get((cx + a) * 4096 + cz + b); if (l) for (const [P, i] of l) { const p = P.pts[i], d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; bP = P; bi = i; } } } return [Math.sqrt(bd), bP, bi]; };
+  const segD = (x, z, P) => { let bd = 1e18, bi = 0; for (let i = 0; i < P.N; i += 3) { const p = P.pts[i], d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; bi = i; } } for (let i = Math.max(0, bi - 3); i <= Math.min(P.N - 1, bi + 3); i++) { const p = P.pts[i], d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; bi = i; } } return [Math.sqrt(bd), bi]; };
+  const vill = (x, z) => { const u = (x - LND[0]) * LT[0] + (z - LND[1]) * LT[1], v = Math.abs((x - LND[0]) * LT[1] - (z - LND[1]) * LT[0]); return (1 - ss(110, 230, v)) * ss(VS0 - 200, VS0, u) * (1 - ss(VS1, VS1 + 200, u)); };
+  const land = (x, z, d) => { if (d < 0) return -5.5 + d * 0.07; // the shelf: shallow by the beach, then down to the old sea floor
+    let t = lerp(-5.5, 3.0, ss(0, 110, d)); const hl = Math.max(0, (fbm(x / 520 + 3.3, z / 520 - 8.1, 4) - 0.3) * 120) + (1 - Math.abs(fbm(x / 300 - 1.7, z / 300 + 4.4, 3) * 2 - 1)) ** 2 * 24;
+    const knoll = 48 * Math.exp(-(((x - LH[0]) ** 2 + (z - LH[1]) ** 2) / (260 * 260)));
+    return t + (hl * ss(130, 520, d) + knoll * ss(20, 140, d)) * (1 - vill(x, z)); };
+  for (const P of I.roads) { const y = new Float64Array(P.N); for (let i = 0; i < P.N; i++) { const p = P.pts[i]; y[i] = land(p.x, p.z, is2D(p.x, p.z)); }
+    const sm = smoothArr(Float64Array.from(y), 30); for (let i = 0; i < P.N; i++) P.pts[i].y = Math.max(WATER + 3, sm[i]); }
+  { const P = ST; for (let i = 0; i < P.N; i++) P.pts[i].y = lerp(Math.max(WATER + 3, 3.0), P.pts[i].y, ss(0, 160, P.Ls[i])); } // where the bridge comes down, the street is level with its end
+  const X0 = C[0] - 3600, X1 = C[0] + 3600, Z0 = C[1] - 3600, Z1 = C[1] + 3600, gi = v => clamp(Math.round((v + WORLD / 2) / CELL), 1, HRES - 1), i0 = gi(X0), i1 = gi(X1), j0 = gi(Z0), j1 = gi(Z1);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * HW1 + i, x = -WORLD / 2 + i * CELL, z = -WORLD / 2 + j * CELL, d = is2D(x, z); if (d < -850) continue;
+    let t = land(x, z, d), dr = 1e9, gm = 60;
+    if (d > -60) { const [dd, P, bi] = roadNear(x, z); dr = dd; if (P && dd < SR + 30) t = lerp(t, P.pts[bi].y, ss(SR + 30, SR + 5, dd)); }
+    if (d < 0) { if (t <= H[k]) continue; } else gm = Math.min(60, dr - (SR + 4));
+    H[k] = t; RENDER_Y[k] = t - 0.06 - (dr < SR + 3 ? 0.25 : 0); hd[k * 2] = RENDER_Y[k]; if (d > 0) { GMASK[k] = gm; hd[k * 2 + 1] = gm; } }
+  terrUpdate(i0, j0, i1, j1); heightTex.needsUpdate = true;
+  for (const P of I.roads) for (const p of P.pts) p.y = terrainH(p.x, p.z);
+  const IG = I.g = new THREE.Group(); PERF.root.add(IG);
+  // ---- the roads ----
+  { const shoulder = new THREE.MeshStandardMaterial({ color: 0x8c8676, roughness: 0.95 });
+    for (const P of I.roads) { const last = P.closed ? P.N : P.N - 1; for (let c = 0; c < last; c += 200) { const idx = []; for (let i = c; i <= Math.min(last, c + 200); i++) idx.push(P.closed ? i % P.N : i);
+        const S = { pts: idx.map(i => P.pts[i]), side: idx.map(i => P.side[i]), Ls: idx.map((i, q) => (P.closed && c + q >= P.N ? P.len : 0) + P.Ls[i]), N: idx.length, closed: false, len: P.len };
+        const m = new THREE.Mesh(pathRibbon(S, SR, -SR, 0.03, 0.03, 16), sideMat); m.receiveShadow = true; IG.add(m);
+        for (const sg of [1, -1]) { const e = new THREE.Mesh(pathRibbon(S, sg * SR, sg * (SR + 1.6), 0.02, -0.28, 8), shoulder); e.receiveShadow = true; IG.add(e); } } } }
+  // ---- the village: houses on both sides of the main street, and beach houses on the ring road by the south shore ----
+  const pal = [[0xf6d9c8, 0xcfe8ea, 0xf7efc2, 0xd8efd0, 0xf3cfd8, 0xd6dcf4, 0xfbe3b8, 0xffffff, 0xe8dcc4], [0x2f5d7a, 0x8fa3ad, 0xc8553d, 0x5f7d8c, 0x3d4148, 0x8a3a2a]];
+  const homes = [], nearHome = (x, z, r) => homes.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r);
+  const home = (x, z, rot, beach) => { if (nearHome(x, z, 9)) return; const w = 8.5 + R() * 4, d = 7.5 + R() * 2.5, storeys = R() < 0.55 ? 2 : 1, dx0 = R() < 0.5 ? -w * 0.2 : w * 0.2, c = Math.cos(rot), sn = Math.sin(rot);
+    const HP = { w, d, storeys, wall: pal[0][(R() * pal[0].length) | 0], roof: pal[1][(R() * pal[1].length) | 0], dx0, chimney: !beach && R() < 0.4 };
+    HOUSES.add(x, terrainH(x, z) - 0.4, z, rot, HP); const Hs = HOUSES.last; homes.push([x, z, Math.max(w, d) * 0.6]);
+    if (!Hs.skip) { const door = [x + dx0 * c + (d / 2 + 0.2) * sn, z - dx0 * sn + (d / 2 + 0.2) * c]; door.n35 = 1; DOORS.push(door); Hs.B = addBox(x, z, w / 2, d / 2, rot, Hs.top, Hs.yb - 1.6); Hs.B.house = Hs; Hs.door = door; stampMask(x, z, Math.max(w, d) * 0.6); } };
+  for (let s = VS0; s < VS1; s += 26 + R() * 8) for (const sg of [1, -1]) { const [, bi] = segD(LND[0] + LT[0] * s, LND[1] + LT[1] * s, ST), p = ST.pts[bi], sd = ST.side[bi], off = SR + 13 + R() * 3, x = p.x + sd.x * sg * off, z = p.z + sd.z * sg * off;
+    if (R() < 0.12 || is2D(x, z) < 120) continue; home(x, z, Math.atan2(-sd.x * sg, -sd.z * sg), false); }
+  for (let i = 0; i < RG2.N; i += 9) { const p = RG2.pts[i], sd = RG2.side[i]; for (const sg of [1, -1]) { const x = p.x + sd.x * sg * (SR + 14), z = p.z + sd.z * sg * (SR + 14), dd = is2D(x, z);
+      if (dd > 200 || dd < 70 || z < C[1] + 400 || R() < 0.45) continue; if (Math.hypot(x - LND[0], z - LND[1]) < 160) continue; home(x, z, Math.atan2(-sd.x * sg, -sd.z * sg), true); } }
+  I.homes = homes.length; HOUSES.finish(); // the second finish only builds the houses added since the first
+  // ---- trees: pines on the hills, round trees lower down; none on roads, beaches or in the village street ----
+  { const tr = []; for (let t = 0; t < 9000 && tr.length < 1600; t++) { const x = X0 + R() * (X1 - X0), z = Z0 + R() * (Z1 - Z0), d = is2D(x, z); if (d < 90) continue; const h = terrainH(x, z);
+      if (Math.abs(terrainH(x + 5, z) - h) > 2.6 || Math.abs(terrainH(x, z + 5) - h) > 2.6 || nearHome(x, z, 8) || Math.hypot(x - LH[0], z - LH[1]) < 60) continue; if (roadNear(x, z)[0] < SR + 9) continue;
+      if (vill(x, z) > 0.5 && R() < 0.85) continue; tr.push([x, z, h, h > 22 || R() < 0.35 ? 1 : 0, 0.75 + R() * 0.6]); }
+    for (const kind of [0, 1]) { const L = tr.filter(q => q[3] === kind); if (!L.length) continue; const leaves = new THREE.InstancedMesh(kind ? TREEKIT.GEO.pine : TREEKIT.GEO.blob, kind ? TREEKIT.MATS.pine : TREEKIT.MATS.blob, L.length), trunk = new THREE.InstancedMesh(TREEKIT.GEO.trunk, TREEKIT.MATS.trunk, L.length);
+      L.forEach(([x, z, h, , sc], q) => { const sy = sc * (0.9 + R() * 0.3); tmpM.compose(tmpP.set(x, h - 0.2, z), tmpQ.setFromAxisAngle(UP, R() * 6.28), tmpS.set(sc, sy, sc)); leaves.setMatrixAt(q, tmpM); trunk.setMatrixAt(q, tmpM); leaves.setColorAt(q, tmpC.setHSL(0.22 + R() * 0.08, 0.5, 0.26 + R() * 0.08).offsetHSL(0.02, -0.25, 0.3)); addObstacle(x, z, 0.4 * sc + 0.15, 10.2 * sy, 3.2 * sc, 3.5 * sy); });
+      for (const m of [leaves, trunk]) { m.castShadow = true; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); perfSplit(m, 1024, 3.5, 0); } }
+    I.trees = tr.length; }
+  // ---- the lighthouse: a white tower with red bands, a gallery and a lit lantern ----
+  { const [x, z] = LH, y = terrainH(x, z) - 1, white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.6 }), red = new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: 0x24282e, roughness: 0.5, metalness: 0.5 });
+    const lamp = new THREE.MeshStandardMaterial({ color: 0xfff3cc, emissive: 0xffd27a, emissiveIntensity: 2.4, roughness: 0.2 }), parts = [];
+    const cyl = (r0, r1, h, y0, m) => { const g = new THREE.CylinderGeometry(r1, r0, h, 24).translate(x, y + y0 + h / 2, z); parts.push([g, m]); };
+    cyl(4.6, 4.2, 1.2, 0, white); for (let b = 0; b < 6; b++) cyl(4.2 - b * 0.28, 4.2 - (b + 1) * 0.28, 4.4, 1.2 + b * 4.4, b % 2 ? red : white);
+    cyl(3.2, 3.2, 0.4, 27.6, dark); cyl(3.9, 3.9, 0.25, 27.8, dark); cyl(2.0, 2.0, 3.0, 28.0, lamp); cyl(2.2, 0.3, 1.8, 31.0, red);
+    for (const [g, m] of parts) { const me = new THREE.Mesh(g, m); me.castShadow = m !== lamp; me.receiveShadow = true; IG.add(me); }
+    addObstacle(x, z, 4.4, y + 33); stampMask(x, z, 9);
+    // the keeper's cottage beside it
+    const a = Math.atan2(C[1] - z, C[0] - x), hx = x + Math.cos(a) * 26, hz = z + Math.sin(a) * 26; home(hx, hz, Math.atan2(Math.cos(a), Math.sin(a)) + Math.PI, false); HOUSES.finish(); }
+  // ---- the pier and its boats, on the side that faces the valley ----
+  { let best = null; for (let k = 0; k < 40 && !best; k++) { const a = (300 + (k % 2 ? k : -k) * 1.5) * Math.PI / 180, dx = Math.cos(a), dz = Math.sin(a), r0 = is2R(a);
+      for (let r = r0 - 200; r < r0 + 300; r += 3) { const x = C[0] + dx * r, z = C[1] + dz * r; if (terrainH(x, z) < WATER + 0.2) { let deep = true; for (let s = 40; s <= 100; s += 10) if (terrainH(x + dx * s, z + dz * s) > WATER - 1.5) deep = false; if (deep) best = [x - dx * 4, z - dz * 4, dx, dz]; break; } } }
+    if (best) { const [x, z, dx, dz] = best; BOATS.docks.push({ x, z, dx, dz, L: 72, name: 'Gullwing Island pier', R2: 92 ** 2, nt: false }); I.pier = best; } }
+  // ---- the bridge deck: a "sky road", so boats pass underneath and it is only solid from above ----
+  const P = I.br = skyPath(xs, zs), BL = I.len = P.s[n - 1], y0 = groundAt(G0[0] - Math.cos(ga) * 3, G0[1] - Math.sin(ga) * 3), y1 = terrainH(LND[0], LND[1]) + 0.03, HW = 8.6;
+  { const yr = new Float64Array(n), gnd = i => { const x = P.x[i], z = P.z[i]; return Math.abs(x) < WORLD / 2 - 80 && Math.abs(z) < WORLD / 2 - 80 ? Math.max(terrainH(x, z), WATER) : WATER; };
+    I.hump = [BL * 0.33, BL * 0.69];
+    for (let i = 0; i < n; i++) { const s = P.s[i]; let y = 11 + 1.6 * Math.sin(s / 1900); for (const h of I.hump) y += 30 * Math.exp(-(((s - h) / 520) ** 2)); y = Math.max(y, gnd(i) + 6.5); yr[i] = y; }
+    for (let i = 0; i < n; i++) { const s = P.s[i]; if (s < 900) yr[i] = lerp(y0, yr[i], ss(0, 900, s) ** 0.85); if (s > BL - 700) yr[i] = lerp(yr[i], y1, ss(BL - 700, BL, s)); }
+    const y = smoothArr(yr, 6); y[0] = y0; y[n - 1] = y1; for (let i = 0; i < n; i++) { P.y[i] = y[i]; P.w[i] = HW; } }
+  P.fence = new Uint8Array(n).fill(1); P.fence[0] = P.fence[1] = P.fence[2] = P.fence[n - 1] = P.fence[n - 2] = 0; P.is2 = true; skyIndex(P); SKY.paths.push(P);
+  const sx = i => P.sx[i], sz = i => P.sz[i], at = (i, l, dy = 0) => [P.x[i] + sx(i) * l, P.y[i] + dy, P.z[i] + sz(i) * l];
+  for (let i = 0; i < n; i += 4) { const cx = Math.floor(P.x[i] / I.ZG), cz = Math.floor(P.z[i] / I.ZG); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) { const key = (cx + a) * 4096 + (cz + b), v = Math.abs(a) <= 1 && Math.abs(b) <= 1 ? 1 : 2, o = I.zone.get(key) || 0; if (!o || v < o) I.zone.set(key, v); } }
+  for (let i = 0; i < 40; i++) stampMask(P.x[i], P.z[i], 14); // no grass through the deck where it leaves the runway
+  { const conc = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, map: (() => { const t = concreteTex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; })() }); conc.color.setRGB(1.35, 1.32, 1.27);
+    const steel = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.4, metalness: 0.7 });
+    const deckRoad = hwyMat.clone(); deckRoad.polygonOffset = false;
+    const CH = 100; for (let c0 = 0; c0 < n - 1; c0 += CH) { const c1 = Math.min(n - 1, c0 + CH), road = { pos: [], uv: [] }, body = { pos: [], uv: [] }, rail = { pos: [], uv: [] };
+      const quad = (B, a, b, c, d, u0, u1, v0, v1) => { B.pos.push(...a, ...b, ...c, ...a, ...c, ...d); B.uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); };
+      for (let i = c0; i < c1; i++) { const j = i + 1, s0 = P.s[i], s1 = P.s[j], st = (B, la, da, lb, db, u0 = 0, u1 = 1, k = 1) => quad(B, at(i, la, da), at(i, lb, db), at(j, lb, db), at(j, la, da), u0, u1, s0 / k, s1 / k);
+        st(road, 7, -0.01, -7, -0.01, 0, 1, 24);
+        for (const g of [1, -1]) { st(body, g * 7, -0.01, g * 7, 0.2, 0, 0.05, 6); st(body, g * 7, 0.2, g * HW, 0.2, 0, 0.4, 6); st(body, g * HW, 0.2, g * HW, -2.2, 0, 0.6, 6); st(body, g * HW, -2.2, g * 5.5, -2.9, 0, 0.6, 6);
+          for (const [a, b] of [[0.62, 0.74], [1.02, 1.14]]) st(rail, g * (HW - 0.25), a, g * (HW - 0.25), b, 0, 1, 4); }
+        st(body, 5.5, -2.9, -5.5, -2.9, 0, 2, 6); }
+      const grp = new THREE.Group(); for (const [B, m, cast] of [[road, deckRoad, false], [body, conc, true], [rail, steel, false]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); g.computeVertexNormals(); const me = new THREE.Mesh(g, m); me.castShadow = cast; me.receiveShadow = true; grp.add(me); }
+      const mi = (c0 + c1) >> 1; grp.userData.c = [P.x[mi], P.z[mi]]; I.chunks.push(grp); PERF.root.add(grp); }
+    // piers every 60 m: two round columns and a cap beam; posts on the rails; lamps every 80 m
+    const pier = [], cap = [], posts = [], lamps = [];
+    for (let s = 70; s < BL - 40; s += 60) { const i = Math.round(s / 10); if (i >= n) break; const g = Math.abs(P.x[i]) < WORLD / 2 - 80 && Math.abs(P.z[i]) < WORLD / 2 - 80 ? terrainH(P.x[i], P.z[i]) : -64, top = P.y[i] - 2.9; if (top - Math.max(g, WATER) < 2.5) continue;
+      const bot = Math.min(g, WATER) - 3, rot = Math.atan2(sx(i), sz(i)); for (const l of [-4.2, 4.2]) { const q = at(i, l); pier.push([q[0], bot, q[2], top - bot]); } cap.push([P.x[i], top - 0.7, P.z[i], rot]);
+      addBox(P.x[i], P.z[i], 6, 1.4, Math.atan2(-sz(i), sx(i)), top, bot); }
+    for (let i = 3; i < n - 3; i++) for (const g of [1, -1]) { const q = at(i, g * (HW - 0.25)); posts.push([q[0], q[1] + 0.2, q[2]]); }
+    for (let i = 8; i < n - 8; i += 8) { const g = (i / 8) % 2 ? 1 : -1, q = at(i, g * (HW - 0.5)); lamps.push([q[0], q[1] + 0.2, q[2], Math.atan2(-sx(i) * g, -sz(i) * g)]); }
+    const IM = (geo, mat, list, set, cast = true) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((v, k) => { set(v); im.setMatrixAt(k, tmpM); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); IG.add(im); return im; };
+    I.pierIM = IM(new THREE.CylinderGeometry(1.3, 1.5, 1, 12).translate(0, 0.5, 0), conc, pier, ([x, y, z, h]) => tmpM.compose(tmpP.set(x, y, z), tmpQ.identity(), tmpS.set(1, h, 1)));
+    IM(new THREE.BoxGeometry(12.4, 1.4, 2.6), conc, cap, ([x, y, z, r]) => tmpM.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(UP, r + Math.PI / 2), tmpS.set(1, 1, 1)));
+    IM(new THREE.BoxGeometry(0.12, 1.1, 0.12).translate(0, 0.55, 0), steel, posts, ([x, y, z]) => tmpM.makeTranslation(x, y, z), false);
+    const lampG = mergeGeometries([new THREE.CylinderGeometry(0.08, 0.12, 9, 8).translate(0, 4.5, 0), new THREE.BoxGeometry(2.2, 0.12, 0.14).translate(1.1, 9, 0)]);
+    IM(lampG, new THREE.MeshStandardMaterial({ color: 0x3a3f46, metalness: 0.6, roughness: 0.4 }), lamps, ([x, y, z, r]) => tmpM.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(UP, r - Math.PI / 2), tmpS.set(1, 1, 1)), false);
+    IM(new THREE.BoxGeometry(0.9, 0.12, 0.34).translate(1.9, 8.9, 0), new THREE.MeshStandardMaterial({ color: 0xfff6e2, emissive: 0xffe2a8, emissiveIntensity: 1.6 }), lamps, ([x, y, z, r]) => tmpM.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(UP, r - Math.PI / 2), tmpS.set(1, 1, 1)), false);
+    // the two ship channels: an H-shaped tower each side of the deck's high point, with fans of stay cables
+    const twr = [], cab = [];
+    for (const hs of I.hump) for (const off of [-260, 260]) { const i = Math.round((hs + off) / 10), dy = P.y[i], top = dy + 96, rot = Math.atan2(-sz(i), sx(i));
+      for (const g of [1, -1]) { const q = at(i, g * 11); twr.push([q[0], (top + WATER - 4) / 2, q[2], 1.8, (top - WATER + 4) / 2, 2.6, rot]); addBox(q[0], q[2], 1.8, 2.6, rot, top, WATER - 6); }
+      for (const yb of [dy - 4.5, dy + 30, top - 3]) twr.push([P.x[i], yb, P.z[i], 11, 1.2, 1.6, rot]);
+      for (const g of [1, -1]) for (let k = 1; k <= 12; k++) for (const dir of [1, -1]) { const j = clamp(i + dir * k * 2, 0, n - 1), a = at(i, g * 11, 96 - k * 3.2), b = at(j, g * (HW - 0.3), 0.4); cab.push([a, b]); } }
+    IM(new THREE.BoxGeometry(2, 2, 2), conc, twr, ([x, y, z, hx, hy, hz, r]) => tmpM.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(UP, r), tmpS.set(hx, hy, hz)));
+    const cg = new THREE.CylinderGeometry(0.09, 0.09, 1, 5).translate(0, 0.5, 0), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(0, 1, 0);
+    IM(cg, steel, cab, ([a, b]) => { v0.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = v0.length(); tmpQ.setFromUnitVectors(v1, v0.normalize()); tmpM.compose(tmpP.set(a[0], a[1], a[2]), tmpQ, tmpS.set(1, L, 1)); }, false);
+    for (const hs of I.hump) for (const off of [-260, 260]) { const i = Math.round((hs + off) / 10); for (const g of [1, -1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3020 })), q = at(i, g * 11, 97); b.position.set(q[0], q[1], q[2]); IG.add(b); } }
+    // signs: the bridge's name over the deck at each end, and a mile marker every mile
+    const sign = (i, txt, flip) => { const t = ctex(1024, 128, (g, w, h) => { g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f4f0e8'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#f4f0e8'; g.font = '700 66px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 3); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })), q = at(i, 0, 7.2); m.position.set(q[0], q[1], q[2]); m.rotation.y = Math.atan2(P.tx[i], P.tz[i]) + (flip ? Math.PI : 0); IG.add(m);
+      for (const g of [1, -1]) { const p = at(i, g * (HW + 0.4)); const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 8, 0.3), steel); post.position.set(p[0], p[1] + 4, p[2]); IG.add(post); }
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2 * HW + 1, 0.3, 0.3), steel); bar.position.set(q[0], q[1] + 0.95, q[2]); bar.rotation.y = Math.atan2(-sz(i), sx(i)) * 0 + Math.atan2(P.tx[i], P.tz[i]) + Math.PI / 2; IG.add(bar); };
+    sign(12, 'FIFTEEN MILE BRIDGE  ·  GULLWING ISLAND', true); sign(n - 14, 'FIFTEEN MILE BRIDGE  ·  SOLSTICE VALLEY', false);
+    { const at2 = ctex(1024, 512, (g, w, h) => { g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, w, h); for (let k = 0; k < 16; k++) { const x = (k % 4) * 256, y = Math.floor(k / 4) * 128; g.strokeStyle = '#f4f0e8'; g.lineWidth = 5; g.strokeRect(x + 6, y + 6, 244, 116); g.fillStyle = '#f4f0e8'; g.textAlign = 'center'; g.font = '700 30px Arial, sans-serif'; g.fillText('MILE', x + 128, y + 44); g.font = '800 58px Arial, sans-serif'; g.fillText(String(k + 1), x + 128, y + 104); } });
+      const B = { pos: [], uv: [] }, pole = [];
+      for (let m = 1; m <= 14; m++) { const i = Math.round(m * 1609.34 / 10); if (i >= n - 5) break; const q = at(i, HW + 1.4, 2.2), r = Math.atan2(P.tx[i], P.tz[i]) + Math.PI, c = Math.cos(r), s = Math.sin(r), hw = 0.9, hh = 0.45, u = ((m - 1) % 4) / 4, v = 1 - Math.floor((m - 1) / 4) / 4;
+        const p = (a, b) => [q[0] + c * a, q[1] + b, q[2] - s * a]; B.pos.push(...p(-hw, -hh), ...p(hw, -hh), ...p(hw, hh), ...p(-hw, -hh), ...p(hw, hh), ...p(-hw, hh)); B.uv.push(u, v - 0.25, u + 0.25, v - 0.25, u + 0.25, v, u, v - 0.25, u + 0.25, v, u, v);
+        pole.push(at(i, HW + 1.4, 0)); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2)); IG.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: at2, side: THREE.DoubleSide })));
+      IM(new THREE.BoxGeometry(0.1, 2.2, 0.1).translate(0, 1.1, 0), steel, pole, ([x, y, z]) => tmpM.makeTranslation(x, y, z), false); } }
+  // ---- teleports (T) ----
+  { const vi = clamp(Math.round((VS0 + 60) / (ST.len / (ST.N - 1))), 0, ST.N - 1), p = ST.pts[vi], t = ST.tang[vi];
+    I.tp.push({ name: 'Gullwing Island', x: p.x, z: p.z, h: Math.atan2(t.x, t.z), mp: 5 });
+    I.tp.push({ name: 'Fifteen Mile Bridge', x: P.x[8], z: P.z[8], y: P.y[8] + 0.1, h: Math.atan2(P.tx[8], P.tz[8]), mp: 4 });
+    const mid = n >> 1; I.tp.push({ name: 'Fifteen Mile Bridge · halfway', x: P.x[mid], z: P.z[mid], y: P.y[mid] + 0.1, h: Math.atan2(P.tx[mid], P.tz[mid]), mp: 2 });
+    const [lx, lz] = LH, a = Math.atan2(C[1] - lz, C[0] - lx); I.tp.push({ name: 'Gullwing lighthouse', x: lx + Math.cos(a) * 60, z: lz + Math.sin(a) * 60, h: Math.atan2(-Math.cos(a), -Math.sin(a)), mp: 3 }); }
+  I.LND = LND; I.ok = true;
+}
+// the bridge pieces and the island are only drawn from within a few kilometres
+function updateIs2() { const I = IS2; if (!I.ok) return; const cx = camera.position.x, cz = camera.position.z, v = Math.hypot(cx - I.cx, cz - I.cz) < 9000 || is2Cell(cx, cz) > 0; if (I.g.visible !== v) I.g.visible = v;
+  for (const g of I.chunks) { const c = g.userData.c, on = (c[0] - cx) ** 2 + (c[1] - cz) ** 2 < 7000 * 7000; if (g.visible !== on) g.visible = on; } }
 /* ================= v0.39 Eagle Island =================
    Built here, after every seeded thing in the valley has been placed: the sea floor is raised into an island shaped like the United States,
    with a highway through the middle, exits to a mall, an arcade, a gaming centre, an AI data centre, a pawn shop, an airport and a swamp,
@@ -7703,12 +7875,12 @@ function flyStep(c, dt) {
   // the edge of the valley: the plane turns itself back toward the middle
   const R = Math.hypot(c.pos.x, c.pos.y);
   const cstR = R > LY(6900) ? cstReach(c.pos.x, c.pos.y) : 0; // v0.65: planes may fly out over the headlands
-  const dIsl = islAir(c.pos.x, c.pos.y); if (R > LY(6900) + cstR && dIsl > 5800 && !F.ground) { const want = dIsl < 9000 ? Math.atan2(ISL.cx - c.pos.x, ISL.cz - c.pos.y) : Math.atan2(-c.pos.x, -c.pos.y), d = angDiff(want, c.h); if (Math.abs(d) > 0.3) { yawRate = Math.sign(d) * 0.7; F.bank = lerp(F.bank, -Math.sign(d) * 0.7, Math.min(1, dt * 3)); } F.edgeT -= dt; if (F.edgeT < 0) { F.edgeT = 5; showMsg('Edge of the valley · turning back'); } }
+  const dIsl = islAir(c.pos.x, c.pos.y); if (R > LY(6900) + cstR && dIsl > 5800 && !F.ground && !is2Air(c.pos.x, c.pos.y)) { const want = dIsl < 9000 ? Math.atan2(ISL.cx - c.pos.x, ISL.cz - c.pos.y) : Math.atan2(-c.pos.x, -c.pos.y), d = angDiff(want, c.h); if (Math.abs(d) > 0.3) { yawRate = Math.sign(d) * 0.7; F.bank = lerp(F.bank, -Math.sign(d) * 0.7, Math.min(1, dt * 3)); } F.edgeT -= dt; if (F.edgeT < 0) { F.edgeT = 5; showMsg('Edge of the valley · turning back'); } }
   c.h += yawRate * dt;
   const ch = Math.cos(F.p), vx = Math.sin(c.h) * ch * F.spd, vz = Math.cos(c.h) * ch * F.spd;
   let vy = F.ground ? 0 : Math.sin(F.p) * F.spd - flySink(F.spd);
   c.pos.x += vx * dt; c.pos.y += vz * dt;
-  if (R > LY(7150) + cstR && dIsl > 6400) { if (dIsl < 9000) { const k = 6400 / dIsl; c.pos.set(ISL.cx + (c.pos.x - ISL.cx) * k, ISL.cz + (c.pos.y - ISL.cz) * k); } else c.pos.multiplyScalar((LY(7150) + cstR) / Math.hypot(c.pos.x, c.pos.y)); }
+  if (R > LY(7150) + cstR && dIsl > 6400 && !is2Air(c.pos.x, c.pos.y)) { if (dIsl < 9000) { const k = 6400 / dIsl; c.pos.set(ISL.cx + (c.pos.x - ISL.cx) * k, ISL.cz + (c.pos.y - ISL.cz) * k); } else c.pos.multiplyScalar((LY(7150) + cstR) / Math.hypot(c.pos.x, c.pos.y)); }
   // v0.38.1: a plane rolling on the ground is as solid
   // as a car. Buildings, trees, rocks, lamp posts, ramps and fences stop it (it is a little wider and longer than the car it folds out
   // of), and anything hit hard ends the flight. Bumps from other cars reach it through its speed (see the top of the ground branch).
@@ -9313,6 +9485,7 @@ function mapVec(g, w2m, s) {
   line(circuit, 7, '#1c1d21', true); line(circuit, 4, '#ff8a3d', true);
   for (const [lw, col] of [[2.2, '#1c1d21'], [1, '#d8d2c4']]) for (const [u0, v0, u1, v1] of SUB.seg) { const a = w2m(...SUB.w(u0, v0)), b = w2m(...SUB.w(u1, v1)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = col; LW(lw); g.stroke(); }
   if (DIRT.ok) { line(DIRT.path, 7, '#1c1d21', true); line(DIRT.path, 4, '#d29a5a', true); }
+  if (IS2.ok) { for (const P of IS2.roads) { line(P, 3.4, '#1c1d21', P.closed); line(P, 1.6, '#d8d2c4', P.closed); } const B = IS2.br; for (const [w, c] of [[6, '#1c1d21'], [3.2, '#cfd6dc']]) { g.beginPath(); for (let i = 0; i < B.n; i += 5) { const [x, y] = w2m(B.x[i], B.z[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } const [x, y] = w2m(B.x[B.n - 1], B.z[B.n - 1]); g.lineTo(x, y); g.strokeStyle = c; LW(w); g.stroke(); } } // v0.66
   if (ISL.ok) { for (const P of ISL.roads) { line(P, 3.4, '#1c1d21'); line(P, 1.6, '#d8d2c4'); } line(ISL.track, 4.2, '#1c1d21', true); line(ISL.track, 2, '#ff8a3d', true); line(ISL.hwy, 5, '#1c1d21'); line(ISL.hwy, 2.6, '#e8e2d4');
     const B = ISL.br, a = w2m(B.gx, B.gz), b = w2m(B.gx + B.bx * B.L, B.gz + B.bz * B.L); for (const [w, c] of [[6, '#1c1d21'], [3.2, '#e0452c']]) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = c; LW(w); g.stroke(); } } // v0.39
   const [a, b] = w2m(PAD.x - PAD.half, PAD.z - PAD.half), [c, e] = w2m(PAD.x + PAD.half, PAD.z + PAD.half); g.fillStyle = 'rgba(200,196,186,.8)'; g.fillRect(a, b, c - a, e - b);
@@ -9328,7 +9501,8 @@ function drawMap() {
   if (S.mode === 'sandbox') {
     const me = mapMe(); const span = MINI / WORLD * MAPPX; const [px, py] = w2m(me.x, me.z);
     mctx.save(); mctx.beginPath(); mctx.rect(0, 0, 340, 340); mctx.clip();
-    mctx.drawImage(mapImg, px - span / 2, py - span / 2, span, span, 0, 0, 340, 340); mctx.restore();
+    mctx.fillStyle = 'rgb(44,98,122)'; mctx.fillRect(0, 0, 340, 340); mctx.drawImage(mapImg, px - span / 2, py - span / 2, span, span, 0, 0, 340, 340); mctx.restore();
+    if (IS2.ok && (Math.abs(me.x) > WORLD / 2 - 1200 || Math.abs(me.z) > WORLD / 2 - 1200)) { const B = IS2.br, k = 340 / MINI; mctx.beginPath(); let on = false; for (let i = 0; i < B.n; i += 4) { const x = 170 + (B.x[i] - me.x) * k, y = 170 + (B.z[i] - me.z) * k; if (x < -60 || y < -60 || x > 400 || y > 400) { on = false; continue; } on ? mctx.lineTo(x, y) : mctx.moveTo(x, y); on = true; } mctx.lineCap = 'round'; mctx.lineWidth = 12; mctx.strokeStyle = '#1c1d21'; mctx.stroke(); mctx.lineWidth = 7; mctx.strokeStyle = '#cfd6dc'; mctx.stroke(); } // v0.66 the bridge out past the map's edge
     navStroke(mctx, me.x, me.z, 340 / MINI, 170, -60, 400, 7); // v0.57
     for (const r of remotes.values()) { const x = 170 + (r.car.pos.x - me.x) / MINI * 340, y = 170 + (r.car.pos.y - me.z) / MINI * 340; if (x < 0 || y < 0 || x > 340 || y > 340) continue; mctx.beginPath(); mctx.arc(x, y, 8, 0, 7); mctx.fillStyle = hexCol(r.car.color); mctx.fill(); mctx.lineWidth = 3; mctx.strokeStyle = '#0b0c10'; mctx.stroke(); }
     shopIcons(mctx, s => { const x = 170 + (s.x - me.x) / MINI * 340, y = 170 + (s.z - me.z) / MINI * 340, ins = x > 14 && y > 14 && x < 326 && y < 326; return [clamp(x, 14, 326), clamp(y, 14, 326), ins ? 11 : 8]; });
@@ -9363,7 +9537,7 @@ const MAPH = { x: -1, y: -1, src: 0, dirty: 0, w: new Map() };
 // v0.64: the big map can be moved and zoomed. MAPV = the world spot in the middle of the map (cx, cz) and the zoom (z = 1: everything fits).
 // Mouse / touch: press and drag moves it, a press that does not move is still a press (route); wheel or two-finger pinch zooms; + and - keys zoom.
 // Controller: push the cursor to the edge and the map follows it; LB / RB zoom out / in.
-const MAPV = { cx: 0, cz: 0, z: 2, ex: [-WORLD / 2, -WORLD / 2, WORLD / 2, WORLD / 2], key: '', base: null, drag: null, pts: new Map() };
+const MAPV = { cx: 0, cz: 0, z: 2, ex: [-WORLD / 2, -WORLD / 2, WORLD / 2, 25800], key: '', base: null, drag: null, pts: new Map() };
 const mapK = () => 1024 / (Math.max(MAPV.ex[2] - MAPV.ex[0], MAPV.ex[3] - MAPV.ex[1]) / MAPV.z);
 const mapW2C = (x, z) => { const k = mapK(); return [512 + (x - MAPV.cx) * k, 512 + (z - MAPV.cz) * k]; };
 const mapC2W = (px, py) => { const k = mapK(); return [MAPV.cx + (px - 512) / k, MAPV.cz + (py - 512) / k]; };
@@ -9451,6 +9625,7 @@ function drawBigMap() {
   { const [x, z] = SUB.w(30, 0); TELEPORTS.push({ name: SUB.name + ' suburb', x, z, h: Math.atan2(SUB.U[0], SUB.U[1]) }); }
   for (const B of NEW35.beaches.slice(0, 3)) if (B.g) TELEPORTS.push({ name: B.name + ' · sunbathers', x: B.sx, z: B.sz, h: Math.atan2(B.dx, B.dz) });
   if (ISL.ok) for (const t of ISL.tp) TELEPORTS.push(t); // v0.39
+  if (IS2.ok) for (const t of IS2.tp) TELEPORTS.push(t); // v0.66
   if (TUN.ok) TELEPORTS.splice(1, 0, { name: 'Tunnel entrance', x: TUN.start.x, z: TUN.start.z, y: TUN.start.y, h: TUN.start.h });
   for (const T of TOWNS.slice(0, 2)) { let br = sideRoads[0], bi = 0, bd = 1e12; for (const r of sideRoads) r.pts.forEach((p, i) => { const d = (p.x - T.x) ** 2 + (p.z - T.z) ** 2; if (d < bd) { bd = d; br = r; bi = Math.min(i + 20, r.N - 1); } }); const p = br.pts[bi], t = br.tang[bi]; TELEPORTS.push({ name: T.name, x: p.x, z: p.z, h: Math.atan2(t.x, t.z) }); }
 }
@@ -11893,6 +12068,7 @@ function navPaths() {
   add(circuit, 24, true);
   if (ISL.ok) { add(ISL.hwy, 36, !!ISL.hwy.closed); for (const r of ISL.roads) add(r, 22, !!r.closed); add(ISL.track, 22, !!ISL.track.closed);
     const B = ISL.br.P, a = []; for (let i = 0; i < B.n; i += 3) a.push(B.x[i], B.z[i], B.y[i]); if ((B.n - 1) % 3) a.push(B.x[B.n - 1], B.z[B.n - 1], B.y[B.n - 1]); out.push({ a, closed: false, v: 36 }); }
+  if (IS2.ok) { for (const r of IS2.roads) add(r, 22, !!r.closed); const B = IS2.br, a = []; for (let i = 0; i < B.n; i += 3) a.push(B.x[i], B.z[i], B.y[i]); if ((B.n - 1) % 3) a.push(B.x[B.n - 1], B.z[B.n - 1], B.y[B.n - 1]); out.push({ a, closed: false, v: 38 }); } // v0.66
   for (const [u0, v0, u1, v1] of SUB.seg) { const A = SUB.w(u0, v0), B = SUB.w(u1, v1), n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 28)), a = []; for (let k = 0; k <= n; k++) { const x = A[0] + (B[0] - A[0]) * k / n, z = A[1] + (B[1] - A[1]) * k / n; a.push(x, z, groundAt(x, z)); } out.push({ a, closed: false, v: 14 }); }
   return out;
 }
@@ -12416,7 +12592,7 @@ function frame() {
   TU.uTime.value += dt; clouds.material.uniforms.uTime.value = TU.uTime.value; clouds.position.copy(camera.position); sky.position.set(camera.position.x, 0, camera.position.z);
   if (live) { updateGuns(dt); updateCombat(dt); updateMovie(dt); } else { updateHealth(0); buzzAudio(0); }
   updateParts(dt);
-  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); updateNav(dt); updateTraf(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateAP(dt);
+  updateCamera(dt); if (SPEC.on) specCam(dt); updateCivic(dt); if (live) { updateDirt(dt); updatePosts(dt); updateClr(dt); updateNav(dt); updateTraf(dt); } updateDerby(dt, live); updateMil(dt); updateBoats(dt); updateNew35(); updateHunt(dt); updateLoot(dt); updateIsl(dt, live); updateIs2(); updateAP(dt);
   updateGrass();
   if (gradePass) { const sp = player && live ? Math.abs(player.vF) : 0; gradePass.uniforms.uSpeed.value = lerp(gradePass.uniforms.uSpeed.value, clamp((sp - 15) / 60, 0, 1) ** 1.3 * (S.camMode >= 2 ? 0.65 : 1), Math.min(1, dt * 3)); /* v0.41: from about 35 mph */ gradePass.uniforms.uTime.value = S.time; }
   if (live && player) { speedTraps(); wrongWay(dt); }
@@ -13653,7 +13829,7 @@ setTimeout(() => hdApply(), 1500); // HD pack: the pictures stream in while the 
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { HD, hdApply, hdReg, hdTier, CST, cstOut, MAPV, mapPad, mapZoom, mapW2C, flySink, DERBY, derbyBegin, derbyEnd, derbyKey, derbyNet, derbyAINet, derbyRoom, derbyHit, derbyKO, GUNFOLK, gunFolk, CRAT, craterAdd, craterOff, craterOk, nukeCrater, TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { IS2, is2D, is2R, updateIs2, islZoneTest: (x, z) => islZone(x, z), HD, hdApply, hdReg, hdTier, CST, cstOut, MAPV, mapPad, mapZoom, mapW2C, flySink, DERBY, derbyBegin, derbyEnd, derbyKey, derbyNet, derbyAINet, derbyRoom, derbyHit, derbyKO, GUNFOLK, gunFolk, CRAT, craterAdd, craterOff, craterOk, nukeCrater, TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
