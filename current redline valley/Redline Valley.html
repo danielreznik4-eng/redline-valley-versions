@@ -284,7 +284,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.64</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.64.1</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -294,7 +294,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.64 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.64.1 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -2278,6 +2278,7 @@ scene.add(walls);
 function placeAlong(idx, lat, obj) { const p = pts[idx], s = side[idx], t = tang[idx]; obj.position.set(p.x + s.x * lat, 0, p.z + s.z * lat); obj.rotation.y = Math.atan2(t.x, t.z); return obj; }
 const obstacles = new Map(); const OG = 20;
 // v0.28: [x, z, trunk radius, height, canopy radius, canopy bottom] - the height and canopy make tall things (trees, windmills) solid in the air too
+function addObstacleY(x, z, r, topY) { addObstacle(x, z, r, Math.max(0.5, topY - terrainH(x, z))); } // v0.64.1: top given as a world height
 function addObstacle(x, z, r, top, cr, cy0) { const k = Math.floor(x / OG) + ',' + Math.floor(z / OG); if (!obstacles.has(k)) obstacles.set(k, []); obstacles.get(k).push(top ? [x, z, r, top, cr || 0, cy0 || 0] : [x, z, r]); }
 // buildings collide as real rotated boxes (registered in every grid cell they cover, checked once per step)
 const boxes = new Map(); let boxStamp = 0;
@@ -4095,7 +4096,7 @@ const TOWNS = [];
     const main = { hall: [13, 9, 11], police: [12, 8, 8], jail: [17, 13, 7], bar: [7, 5, 5], hospital: [19, 10, 13], fire: [11, 8, 8], school: [17, 8, 8], dealer: [13, 7, 7] }[k];
     if (main) { const B0 = addBox(S0.x, S0.z, main[0] + 0.2, main[1] + 0.2, S0.rot, S0.y + main[2] + 1, S0.y - 3); B0.civic = S0; }
     for (const s of solid) { if (s[0] === 'seg') { const [, x0, z0, x1, z1, top] = s, len = Math.hypot(x1 - x0, z1 - z0), [cx, cz] = W2((x0 + x1) / 2, (z0 + z1) / 2), ang = Math.atan2(x1 - x0, z1 - z0); addBox(cx, cz, 0.2, len / 2, S0.rot + ang, S0.y + top, S0.y - 2); continue; }
-      const [lx, lz, hx, hz, top, y0] = s, [wx, wz] = W2(lx, lz); if (hx === hz && hx <= 1) addObstacle(wx, wz, hx, S0.y + top); else addBox(wx, wz, hx, hz, S0.rot, S0.y + top, S0.y + y0); }
+      const [lx, lz, hx, hz, top, y0] = s, [wx, wz] = W2(lx, lz); if (hx === hz && hx <= 1) addObstacleY(wx, wz, hx, S0.y + top); else addBox(wx, wz, hx, hz, S0.rot, S0.y + top, S0.y + y0); }
     if (doorL) { const [dx, dz] = W2(doorL[0], doorL[1]); DOORS.push([dx, dz, k, S0]); S0.door = [dx, dz]; }
   }
 }
@@ -4128,7 +4129,7 @@ if (DIRT.ok) {
     const banner = ctex(1024, 128, (g, w, hh) => { g.fillStyle = '#1b1d22'; g.fillRect(0, 0, w, hh); g.fillStyle = '#ff7a1a'; g.fillRect(0, 0, w, 10); g.fillRect(0, hh - 10, w, 10); g.fillStyle = '#fff'; g.font = '800 72px "Chakra Petch", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DIRT RALLY · START / FINISH', w / 2, hh / 2 + 3); });
     const bm = new THREE.MeshStandardMaterial({ map: banner, roughness: 0.6 });
     const gg = new THREE.Group(); gg.position.set(sx, sy, sz); gg.rotation.y = h;
-    for (const sg of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7.2, 0.5), steel); post.position.set(sg * W2, 3.6, 0); post.castShadow = true; gg.add(post); const [px, , pz] = at(0, sg * W2); addObstacle(px, pz, 0.45, sy + 7.5); }
+    for (const sg of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7.2, 0.5), steel); post.position.set(sg * W2, 3.6, 0); post.castShadow = true; gg.add(post); const [px, , pz] = at(0, sg * W2); addObstacleY(px, pz, 0.45, sy + 7.5); }
     const beam = new THREE.Mesh(new THREE.BoxGeometry(W2 * 2 + 0.6, 1.5, 0.35), [steel, steel, steel, steel, bm, bm]); beam.position.y = 6.6; beam.castShadow = true; gg.add(beam);
     const chk = ctex(256, 32, (g, w, hh) => { for (let x = 0; x < 16; x++) for (let y = 0; y < 2; y++) { g.fillStyle = (x + y) % 2 ? '#111' : '#f4f4f4'; g.fillRect(x * 16, y * 16, 16, 16); } });
     const line = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, 1.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: chk, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); line.position.y = 0.06; gg.add(line); grp.add(gg); }
@@ -4140,7 +4141,7 @@ if (DIRT.ok) {
   for (let i = 0; i < n; i++) { if (DIRT.curv[i] < 1 / 100) continue; const a = P.tang[(i - 5 + n) % n], q = P.tang[(i + 5) % n], out = (a.x * q.z - a.z * q.x) < 0 ? -1 : 1; if (i % 2) continue; tyres.push([...at(i, out * (HW + 1.5)), tyres.length]); }
   for (let s = 0; s < P.len; s += 30) { const i = Math.round(s / DIRT.step) % n; for (const sg of [-1, 1]) posts.push(at(i, sg * (HW + 0.7))); }
   { const tg = mergeGeometries([0, 1, 2].map(k => new THREE.CylinderGeometry(0.42, 0.42, 0.24, 12).translate(0, 0.13 + k * 0.27, 0))), im = new THREE.InstancedMesh(tg, rubber, tyres.length), m4 = new THREE.Matrix4(), cl = new THREE.Color();
-    tyres.forEach(([x, y, z, k], j) => { m4.makeTranslation(x, y - 0.05, z); im.setMatrixAt(j, m4); im.setColorAt(j, cl.setHex(k % 6 === 0 ? 0xd8331f : k % 6 === 3 ? 0xf2f0ea : 0x1b1b1d)); addObstacle(x, z, 0.5, y + 0.85); }); im.castShadow = true; im.receiveShadow = true; grp.add(im); }
+    tyres.forEach(([x, y, z, k], j) => { m4.makeTranslation(x, y - 0.05, z); im.setMatrixAt(j, m4); im.setColorAt(j, cl.setHex(k % 6 === 0 ? 0xd8331f : k % 6 === 3 ? 0xf2f0ea : 0x1b1b1d)); addObstacleY(x, z, 0.5, y + 0.85); }); im.castShadow = true; im.receiveShadow = true; grp.add(im); }
   { const pg = mergeGeometries([new THREE.BoxGeometry(0.12, 1.1, 0.12).translate(0, 0.55, 0), new THREE.BoxGeometry(0.13, 0.14, 0.13).translate(0, 0.95, 0)]), im = new THREE.InstancedMesh(pg, white, posts.length), m4 = new THREE.Matrix4(); posts.forEach(([x, y, z], j) => { m4.makeTranslation(x, y, z); im.setMatrixAt(j, m4); }); grp.add(im); }
   // grandstand beside the start straight, on whichever side is clear
   { const i = Math.round(30 / DIRT.step), t = P.tang[i], h = Math.atan2(t.x, t.z); let sg = 1; { const [x, , z] = at(i, HWD + 12); if (dirtQ(x, z) && DQ.d < HWD + 4) sg = -1; }
@@ -4291,7 +4292,7 @@ if (MIL.ok) {
   const B = (m, w, h, d, u, y, v, ry = 0) => put(m, new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(u, y, v));
   const C = (m, r0, r1, h, u, y, v, seg = 14) => put(m, new THREE.CylinderGeometry(r0, r1, h, seg).translate(u, y, v));
   const solid = (u, v, hu, hv, top, y0 = -2, a = 0) => { const [x, z] = milXZ(u, v); addBox(x, z, hu, hv, MIL.rot + a, MIL.y + top, MIL.y + y0); };
-  const obst = (u, v, r, top) => { const [x, z] = milXZ(u, v); addObstacle(x, z, r, MIL.y + top); };
+  const obst = (u, v, r, top) => { const [x, z] = milXZ(u, v); addObstacleY(x, z, r, MIL.y + top); };
   const signTex = (l1, l2, bg = '#2f3a26', fg = '#f0e6c8', w = 1024, h = 256) => ctex(w, h, (c, ww, hh) => { c.fillStyle = bg; c.fillRect(0, 0, ww, hh); c.strokeStyle = '#d9cf9a'; c.lineWidth = 10; c.strokeRect(12, 12, ww - 24, hh - 24); c.fillStyle = fg; c.textAlign = 'center'; c.font = '800 ' + (l2 ? 104 : 120) + 'px "Chakra Petch", system-ui, sans-serif'; c.fillText(l1, ww / 2, l2 ? 122 : 168); if (l2) { c.font = '600 44px "Chakra Petch", system-ui, sans-serif'; c.fillText(l2, ww / 2, 198); } });
   // two arched hangars, open towards the apron (-v)
   const corr = ctex(256, 256, (c, w, h) => { c.fillStyle = '#7c8468'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { const gr = c.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, 'rgba(0,0,0,.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); c.fillStyle = gr; c.fillRect(x, 0, 16, h); } }); corr.wrapS = corr.wrapT = THREE.RepeatWrapping; corr.repeat.set(10, 2);
@@ -4416,7 +4417,7 @@ if (FL.ap) {
   const B = (m, w, h, d, u, y, v, ry = 0) => put(m, new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(u, y, v));
   const C = (m, r0, r1, h, u, y, v, seg = 14) => put(m, new THREE.CylinderGeometry(r0, r1, h, seg).translate(u, y, v));
   const solid = (u, v, hu, hv, top, y0 = -2, a = 0) => { const [x, z] = flXZ(A, u, v); addBox(x, z, hu, hv, A.rot + a, A.y + top, A.y + y0); };
-  const obst = (u, v, r, top) => { const [x, z] = flXZ(A, u, v); addObstacle(x, z, r, A.y + top); };
+  const obst = (u, v, r, top) => { const [x, z] = flXZ(A, u, v); addObstacleY(x, z, r, A.y + top); };
   // near the highway the ground dips a little (the terrain is drawn lower beside every road): the driveway, the car park and what stands on them follow it
   const gy = (u, v) => groundAt(...flXZ(A, u, v)) - A.y;
   const flatG = (m, u0, v0, u1, v1, st, dy = 0.03, f = (u, v) => [u / 10, v / 10]) => { const nu = Math.max(1, Math.ceil((u1 - u0) / st)), nv = Math.max(1, Math.ceil((v1 - v0) / st)), P = [], U = [];
@@ -4532,7 +4533,7 @@ function estBuild(S) { const E = estMats(), g = new THREE.Group(), K = siteKit(g
   const C = (m, r0, r1, h, u, y, v, seg = 12) => { const b0 = y - h / 2; if (b0 > -0.05 && b0 < 0.07) put(m, new THREE.CylinderGeometry(r1, r1, 1.2, seg).translate(u, b0 - 0.6, v)); put(m, new THREE.CylinderGeometry(r0, r1, h, seg).translate(u, y, v)); };
   const roof = (m, kind, u, v, w, d, y, h, over = 0.6, ry = 0, wall = null) => { const R = estRoof(kind, w, d, h, over); put(m, R.g.rotateY(ry).translate(u, y, v)); if (R.e && wall) put(wall, R.e.rotateY(ry).translate(u, y, v)); };
   const solid = (u0, v0, u1, v1, top, y0 = -1) => { const [x, z] = flXZ(S, (u0 + u1) / 2, (v0 + v1) / 2); addBox(x, z, (u1 - u0) / 2, (v1 - v0) / 2, S.rot, S.y + top, S.y + y0); };
-  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacle(x, z, r, S.y + top); };
+  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacleY(x, z, r, S.y + top); };
   const mask = (u, v, r) => stampMask(...flXZ(S, u, v), r);
   const tri2 = (m, pts) => { const P = []; for (const q of [pts, [pts[0], pts[2], pts[1]]]) for (const [a, b, c2] of q) P.push(a, b, c2); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.computeVertexNormals(); put(m, geo); };
   const gy = (u, v) => groundAt(...flXZ(S, u, v)) - S.y;
@@ -4675,7 +4676,7 @@ function towerBuild(S) { const E = estMats(), near = new THREE.Group(), far = ne
   const B = (k, m, w, h, d, u, y, v, ry = 0, T = 2) => { const b0 = y - h / 2; if (b0 > -0.05 && b0 < 0.07) { h += 1.2; y -= 0.6; } k.put(m, estBox(w, h, d, T).rotateY(ry).translate(u, y, v)); }; // v0.41.5
   const C = (k, m, r0, r1, h, u, y, v, seg = 16) => { const b0 = y - h / 2; if (b0 > -0.05 && b0 < 0.07) k.put(m, new THREE.CylinderGeometry(r1, r1, 1.2, seg).translate(u, b0 - 0.6, v)); k.put(m, new THREE.CylinderGeometry(r0, r1, h, seg).translate(u, y, v)); };
   const solid = (u0, v0, u1, v1, top, y0 = -1) => { const [x, z] = flXZ(S, (u0 + u1) / 2, (v0 + v1) / 2); addBox(x, z, (u1 - u0) / 2, (v1 - v0) / 2, S.rot, S.y + top, S.y + y0); };
-  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacle(x, z, r, S.y + top); };
+  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacleY(x, z, r, S.y + top); };
   const gy = (u, v) => groundAt(...flXZ(S, u, v)) - S.y;
   const beam = (k, m, a, b, r, seg = 6) => { const A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), L = A.distanceTo(Bv), geo = new THREE.CylinderGeometry(r, r, L, seg); geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), Bv.clone().sub(A).normalize())); geo.translate((A.x + Bv.x) / 2, (A.y + Bv.y) / 2, (A.z + Bv.z) / 2); k.put(m, geo); };
   // the curtain wall: dark blue glass in a white grid, some rooms lit
@@ -5116,7 +5117,7 @@ function lotKit(S) { const E = estMats(), g = new THREE.Group(), K = siteKit(g),
   const C = (m, r0, r1, h, u, y, v, seg = 12) => { const b0 = y - h / 2; if (b0 > -0.05 && b0 < 0.07) put(m, new THREE.CylinderGeometry(r1, r1, 1.2, seg).translate(u, b0 - 0.6, v)); put(m, new THREE.CylinderGeometry(r0, r1, h, seg).translate(u, y, v)); };
   const roof = (m, kind, u, v, w, d, y, h, over = 0.6, ry = 0, wall = null) => { const R = estRoof(kind, w, d, h, over); put(m, R.g.rotateY(ry).translate(u, y, v)); if (R.e && wall) put(wall, R.e.rotateY(ry).translate(u, y, v)); };
   const solid = (u0, v0, u1, v1, top, y0 = -1) => { const [x, z] = flXZ(S, (u0 + u1) / 2, (v0 + v1) / 2); addBox(x, z, (u1 - u0) / 2, (v1 - v0) / 2, S.rot, S.y + top, S.y + y0); };
-  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacle(x, z, r, S.y + top); };
+  const obst = (u, v, r, top) => { const [x, z] = flXZ(S, u, v); addObstacleY(x, z, r, S.y + top); };
   const mask = (u, v, r) => stampMask(...flXZ(S, u, v), r);
   const tri2 = (m, pts) => { const P = []; for (const q of [pts, [pts[0], pts[2], pts[1]]]) for (const [a, b, c2] of q) P.push(a, b, c2); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.computeVertexNormals(); put(m, geo); };
   const gy = (u, v) => groundAt(...flXZ(S, u, v)) - S.y;
@@ -5590,7 +5591,7 @@ function swampBuild() {
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), kinds = [[], []];
     const clear = (x, z) => { for (const h of SWP.houses) if (Math.hypot(x - h.x, z - h.z) < 12.5) return false; return Math.hypot(x - SWP.tp.x, z - SWP.tp.z) > 16; };
     for (let n = 0; n < 9000; n++) { const x = 5700 + R() * 990, z = 5610 + R() * 570, a = R(), b = R(), c = R(), sw = mswamp(x, z); if (sw < 0.04) continue; const y = terrainH(x, z); if (y < WATER - 0.7 || y > 2 || !clear(x, z)) continue;
-      const k = a < 0.8 ? 0 : 1; if (b > (sw > 0.3 ? 0.27 : 0.1)) continue; const sc = (k ? 0.7 : 0.8) + c * 0.6; kinds[k].push([x, y - 0.2, z, sc, c * 40]); addObstacle(x, z, (k ? 0.32 : 0.62) * sc, y + 5 * sc); }
+      const k = a < 0.8 ? 0 : 1; if (b > (sw > 0.3 ? 0.27 : 0.1)) continue; const sc = (k ? 0.7 : 0.8) + c * 0.6; kinds[k].push([x, y - 0.2, z, sc, c * 40]); addObstacleY(x, z, (k ? 0.32 : 0.62) * sc, y + 5 * sc); }
     SWP.n.trees = kinds.map(q => q.length);
     kinds.forEach((Lk, k) => { if (!Lk.length) return; const im = new THREE.InstancedMesh(TG[k], mat, Lk.length); Lk.forEach(([x, y, z, sc, a], i) => { tmpM.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(UP, a), tmpS.set(sc, sc * (0.9 + (i % 5) * 0.05), sc)); im.setMatrixAt(i, tmpM); im.setColorAt(i, tmpC.setScalar(0.78 + ((i * 37) % 19) / 19 * 0.34)); }); im.castShadow = true; im.receiveShadow = true; scene.add(im); perfSplit(im, 512, 9, 0.9, { geo: TL[k], size: 9, px: 42 }); }); }
   // ---- reeds on the banks and in the shallows, lily pads on the open water ----
@@ -5789,7 +5790,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
   // a glass door you can walk into (E)
   const door = (F, lx, lz, kind, B, y = Y0) => { const p = F.L(lx, lz + 0.7), st = { rot: F.rot, isl: 1 }, Dr = [p[0], p[1], kind, st]; Dr.n35 = 1; DOORS.push(Dr); st.door = [p[0], p[1]]; F.box(B(MAT.dark), lx, y + 1.4, lz, 1.5, 1.4, 0.1); F.box(B(M9.glass), lx, y + 1.3, lz + 0.08, 1.25, 1.2, 0.05, 2.5, 2.4); return st; };
   const lamps = [], forced = [];
-  const pylon = (x, z, rot, txt, bg, fg) => { const B = site(), F = frame(x, z, rot); F.box(B(MAT.dark), 0, Y0 + 3, 0, 0.35, 3, 0.35); F.box(B(MAT.dark), 0, Y0 + 8.2, 0, 3.4, 2.4, 0.3); B.done(); for (const s of [0, Math.PI]) sign(txt, bg, fg, 6.4, 4.4, x + Math.sin(rot + s) * 0.32, Y0 + 8.2, z + Math.cos(rot + s) * 0.32, rot + s, { border: fg, glow: 0.4 }); addObstacle(x, z, 0.5, Y0 + 11); };
+  const pylon = (x, z, rot, txt, bg, fg) => { const B = site(), F = frame(x, z, rot); F.box(B(MAT.dark), 0, Y0 + 3, 0, 0.35, 3, 0.35); F.box(B(MAT.dark), 0, Y0 + 8.2, 0, 3.4, 2.4, 0.3); B.done(); for (const s of [0, Math.PI]) sign(txt, bg, fg, 6.4, 4.4, x + Math.sin(rot + s) * 0.32, Y0 + 8.2, z + Math.cos(rot + s) * 0.32, rot + s, { border: fg, glow: 0.4 }); addObstacleY(x, z, 0.5, Y0 + 11); };
 
   // ---- Grand Meridian Mall ----
   { const B = site(), F = frame(16588, -11390, Math.PI), W = 124, D = 56, Hh = 13;
@@ -5832,7 +5833,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
     F.sign('NORTHLIGHT AI', '#101a2e', '#e8f3ff', 26, 3.2, 0, Y0 + 8.6, D / 2 + 0.2, { glow: 0.7 });
     for (let i = 0; i < 9; i++) for (const lz of [-14, 10]) { F.box(B(MAT.steel), -40 + i * 10, Y0 + Hh + 1.5, lz, 3.4, 1.2, 4.2); F.box(B(MAT.dark), -40 + i * 10, Y0 + Hh + 2.75, lz, 2.6, 0.06, 3.4); }
     for (let i = 0; i < 4; i++) { F.box(B(M9.green), -30 + i * 14, Y0 + 1.6, -D / 2 - 6, 4.5, 1.6, 2); F.solid(-30 + i * 14, -D / 2 - 6, 4.5, 2, Y0 + 3.4); }
-    for (const lx of [32, 41]) { const q = F.L(lx, -D / 2 - 6), tk = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 7, 16), MAT.white); tk.position.set(q[0], Y0 + 3.5, q[1]); tk.castShadow = true; IG.add(tk); addObstacle(q[0], q[1], 1.9, Y0 + 7.2); }
+    for (const lx of [32, 41]) { const q = F.L(lx, -D / 2 - 6), tk = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 7, 16), MAT.white); tk.position.set(q[0], Y0 + 3.5, q[1]); tk.castShadow = true; IG.add(tk); addObstacleY(q[0], q[1], 1.9, Y0 + 7.2); }
     B.done(); for (let x = 14432; x <= 14492; x += 30) for (let z = -13258; z <= -13160; z += 46) lamps.push([x, z]); }
 
   // ---- Bayou Bill's Pawn (you trade at the ring out front) ----
@@ -5860,7 +5861,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
       for (const lz of [d / 2, -d / 2]) quad(B(M9.panel), H.P3(-w / 2, Y0 + E, lz), H.P3(w / 2, Y0 + E, lz), H.P3(0, Y0 + Rg, lz), H.P3(0, Y0 + Rg, lz), 0, 11, 0, 1);
       H.box(B(MAT.dark), 0, Y0 + E - 0.5, d / 2, w / 2, 0.5, 0.25); H.sign(tag, '#1d4f91', '#ffffff', 7, 2.2, 0, Y0 + E + 1.5, d / 2 + 0.3, { tw: 512 }); };
     hangar(15732, -13086, 'HANGAR 1'); hangar(15958, -13086, 'HANGAR 2'); for (const hx of [15732, 15958]) ROOFS.push([hx, -13086, -1, 0, 22, 19.5, Y0 - 2, Y0 + 11.5]);
-    for (const x of [15770, 15920]) { F.box(B(MAT.steel), x - 15845, Y0 + 8, -17, 0.14, 8, 0.14); F.box(B(glow(0xfff1c2, 1.6)), x - 15845, Y0 + 16, -17.4, 1.2, 0.25, 0.3); addObstacle(x, -13064, 0.4, Y0 + 16); }
+    for (const x of [15770, 15920]) { F.box(B(MAT.steel), x - 15845, Y0 + 8, -17, 0.14, 8, 0.14); F.box(B(glow(0xfff1c2, 1.6)), x - 15845, Y0 + 16, -17.4, 1.2, 0.25, 0.3); addObstacleY(x, -13064, 0.4, Y0 + 16); }
     // windsock
     { const m = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.6, 10, 1, true).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.8, side: THREE.DoubleSide })); m.position.set(15688.6, Y0 + 6.6, -13124); IG.add(m); obox(B(MAT.steel), 15687, Y0 + 3.4, -13124, 0.07, 3.4, 0.07); }
     B.done();
@@ -5880,7 +5881,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.8, 0.36).translate(0, 0.4, 0), new THREE.MeshStandardMaterial({ roughness: 0.9 }), seats.length), cols = [0xd8331f, 0x1d5fd6, 0xf2b01e, 0x2d8f4e, 0xf2f0ea, 0x6b2fd6, 0x2b2e36];
     seats.forEach(([q, y], k) => { tmpM.makeTranslation(q[0], y, q[1]); im.setMatrixAt(k, tmpM); im.setColorAt(k, tmpC.setHex(cols[(R9() * cols.length) | 0])); }); IG.add(im); perfSplit(im, 512, 0.9, 1); }
   { const B = site(), T = I.track, p = T.pts[0], t = T.tang[0], F = frame(p.x, p.z, Math.atan2(-t.x, -t.z)), hw = T.hw + 2.6;
-    for (const g of [-1, 1]) { F.box(B(MAT.steel), g * hw, Y0 + 3.8, 0, 0.3, 3.8, 0.3); const q = F.L(g * hw, 0); addObstacle(q[0], q[1], 0.45, Y0 + 8); }
+    for (const g of [-1, 1]) { F.box(B(MAT.steel), g * hw, Y0 + 3.8, 0, 0.3, 3.8, 0.3); const q = F.L(g * hw, 0); addObstacleY(q[0], q[1], 0.45, Y0 + 8); }
     F.box(B(MAT.dark), 0, Y0 + 7.4, 0, hw + 0.6, 0.8, 0.35); F.sign('START  ·  FINISH', '#14161a', '#ffffff', 14, 1.2, 0, Y0 + 7.4, 0.37, {}); for (let k = -2; k <= 2; k++) F.box(B(glow(0xff2a1a, 1.6)), k * 1.1, Y0 + 6.25, 0.2, 0.32, 0.32, 0.1); B.done();
     I.tp.push({ name: 'Grand Tour start line', x: p.x - t.x * 26, z: p.z - t.z * 26, h: Math.atan2(t.x, t.z), mp: 4 }); }
   // how tight the racetrack is at every point (the AI brakes for it)
@@ -5911,7 +5912,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
   // ---- signs on the highway ----
   { const HWp = I.hwy, names = { data: 'AI Data Center', air: 'Airfield', mall: 'Mall · Arcade · Gaming', swamp: 'Bayou · Pawn Shop' }, B = site();
     const board = (i, dir, txt, wm = 7.2, hm = 2.8) => { const p = HWp.pts[i], s = HWp.side[i], t = HWp.tang[i], g = -dir, x = p.x + s.x * g * (HWp.hw + 3 + wm / 2), z = p.z + s.z * g * (HWp.hw + 3 + wm / 2), F = frame(x, z, Math.atan2(-dir * t.x, -dir * t.z));
-      for (const lx of [-wm * 0.36, wm * 0.36]) F.box(B(MAT.steel), lx, Y0 + 2.2, 0, 0.09, 2.2, 0.09); F.box(B(MAT.dark), 0, Y0 + 3.2 + hm / 2, -0.03, wm / 2 + 0.1, hm / 2 + 0.1, 0.05); F.sign(txt, '#0f6b3c', '#ffffff', wm, hm, 0, Y0 + 3.2 + hm / 2, 0.04, { border: '#ffffff', tw: 512 }); addObstacle(x, z, 0.6, Y0 + 6); };
+      for (const lx of [-wm * 0.36, wm * 0.36]) F.box(B(MAT.steel), lx, Y0 + 2.2, 0, 0.09, 2.2, 0.09); F.box(B(MAT.dark), 0, Y0 + 3.2 + hm / 2, -0.03, wm / 2 + 0.1, hm / 2 + 0.1, 0.05); F.sign(txt, '#0f6b3c', '#ffffff', wm, hm, 0, Y0 + 3.2 + hm / 2, 0.04, { border: '#ffffff', tw: 512 }); addObstacleY(x, z, 0.6, Y0 + 6); };
     for (const P of I.roads) { if (!names[P.name]) continue; const e = P.pts[0]; let bi = 0, bd = 1e18; for (let i = 0; i < HWp.N; i++) { const q = HWp.pts[i], d = (q.x - e.x) ** 2 + (q.z - e.z) ** 2; if (d < bd) { bd = d; bi = i; } }
       const k = Math.round(140 / HWp.step), s = HWp.side[bi], e2 = P.pts[Math.min(P.N - 1, 10)], lf = (e2.x - e.x) * s.x + (e2.z - e.z) * s.z > 0;
       if (bi - k > 5) board(bi - k, 1, (lf ? '← EXIT' : 'EXIT →') + '\n' + names[P.name]); if (bi + k < HWp.N - 5) board(bi + k, -1, (lf ? 'EXIT →' : '← EXIT') + '\n' + names[P.name]); }
@@ -5928,7 +5929,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
     const TL = [mergeGeometries([cyl(0.2, 0.24, 1.8, 3, 0, 0.9, 0, 0x5a4634), cone(2.2, 7.8, 5, 5.5, 0x235230)]), mergeGeometries([cyl(0.25, 0.3, 3, 3, 0, 1.5, 0, 0x5e4a38), blob(2.7, 0, 0, 4.9, 0, 0.9, 0x40803a)]),
       mergeGeometries([cyl(0.15, 0.22, 6.8, 3, 0.2, 3.4, 0, 0x8a7355), ...[0, 1, 2, 3, 4].map(q => frond(q * 1.257, 5, 0x44923e))]), mergeGeometries([cyl(0.25, 0.6, 7.6, 3, 0, 3.8, 0, 0x5f5448), blob(2.4, 0, 0, 8.1, 0, 0.8, 0x41602f)])];
     const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), kinds = [[], [], [], []];
-    const put = (x, z, k, sc) => { const y = terrainH(x, z); kinds[k].push([x, y - 0.15, z, sc, R9() * 6.283]); addObstacle(x, z, (k === 3 ? 0.6 : 0.3) * sc, y + 4 * sc); };
+    const put = (x, z, k, sc) => { const y = terrainH(x, z); kinds[k].push([x, y - 0.15, z, sc, R9() * 6.283]); addObstacleY(x, z, (k === 3 ? 0.6 : 0.3) * sc, y + 4 * sc); };
     for (const f of forced) put(f[0], f[1], f[2], f[3]);
     for (let n = 0; n < 150000; n++) { const x = I.X0 + R9() * I.W, z = I.Z0 + R9() * I.D, d = islSD(x, z); if (d < 22) continue; if (islRas(FL, x, z) < 13) continue;
       const u = (x - I.X0) / I.W, v = (z - I.Z0) / I.W, sw = islSwamp(x, z), y = terrainH(x, z);
@@ -5942,7 +5943,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
 
   // ---- car park lamps ----
   { const pole = mergeGeometries([new THREE.CylinderGeometry(0.09, 0.13, 8, 6).translate(0, 4, 0), new THREE.BoxGeometry(1.6, 0.12, 0.3).translate(0, 8, 0)]), im = new THREE.InstancedMesh(pole, MAT.dark, lamps.length), hl = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.08, 0.26), new THREE.MeshBasicMaterial({ color: 0xfff1c2 }), lamps.length * 2);
-    lamps.forEach(([x, z], k) => { tmpM.makeTranslation(x, Y0, z); im.setMatrixAt(k, tmpM); for (const s of [0, 1]) { tmpM.makeTranslation(x + (s ? 0.6 : -0.6), Y0 + 7.92, z); hl.setMatrixAt(k * 2 + s, tmpM); } addObstacle(x, z, 0.3, Y0 + 8); });
+    lamps.forEach(([x, z], k) => { tmpM.makeTranslation(x, Y0, z); im.setMatrixAt(k, tmpM); for (const s of [0, 1]) { tmpM.makeTranslation(x + (s ? 0.6 : -0.6), Y0 + 7.92, z); hl.setMatrixAt(k * 2 + s, tmpM); } addObstacleY(x, z, 0.3, Y0 + 8); });
     im.castShadow = true; IG.add(im); IG.add(hl); perfSplit(im, 512, 8, 2.2); perfSplit(hl, 512, 0.5, 0.4); }
   I.tp.push({ name: 'Eagle Island Mall', x: 16588, z: -11482, h: 0, mp: 4 }, { name: 'Eagle Island Airfield', x: 15845, z: -13098, h: Math.PI, mp: 4 }, { name: 'Northlight AI Data Center', x: 14455, z: -13211, h: -Math.PI / 2, mp: 3 }, { name: "Bayou Bill's Pawn", x: 17996, z: -11428, h: Math.PI / 2, mp: 3 });
   heightTex.needsUpdate = true;
