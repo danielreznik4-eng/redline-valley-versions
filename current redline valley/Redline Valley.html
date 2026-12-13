@@ -279,6 +279,22 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 #watchPill{position:fixed;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:60;padding:5px 11px;border-radius:20px;background:rgba(10,12,18,.72);border:1px solid rgba(255,190,80,.45);color:#ffd28a;font:600 11.5px system-ui,sans-serif;pointer-events:none;display:none}
 .small{font-size:12px;color:var(--dim);line-height:1.5}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* v0.79 accounts */
+#acctWrap,#acctNewer{z-index:10001;background:rgba(6,7,10,.72)}
+#acctWrap.hidden,#acctNewer.hidden{display:none}
+.acctCard{width:min(400px,100%)}
+.acctCard #acctForm,.acctCard #acctAuto,.acctCard #acctPick{display:flex;flex-direction:column;gap:12px}
+.acctL{display:flex;flex-direction:column;gap:5px;font-family:var(--display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.acctL input,#acctGrp input{font:inherit;font-family:system-ui,sans-serif;font-size:16px;letter-spacing:.04em;text-transform:none;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;outline:none}
+#acctGrp input{font-size:14px;padding:7px 10px;width:150px}
+.acctL input:focus,#acctGrp input:focus{border-color:var(--amber)}
+.acctMsg{min-height:1.5em}.acctMsg.bad{color:#ff8a7a}.acctMsg.wait{color:var(--amber)}
+.acctSave{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.acctSave small{font-family:system-ui,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:none;font-size:12px;opacity:.85}
+#acctToast{position:fixed;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;z-index:10002;background:var(--glass-hi);border:1px solid var(--faint);border-radius:8px;padding:10px 16px;font-size:13px;pointer-events:none;transition:.35s;max-width:86vw}
+#acctToast.on{opacity:1;transform:translate(-50%,0)}
+#acctGrp .row{align-items:center}
+#acctWrap input,#acctGrp input{-webkit-user-select:text;user-select:text;touch-action:auto}
 </style>
 
 <style>
@@ -361,9 +377,9 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><svg class="logotype" viewBox="0 0 260 85" role="img" aria-label="Redline Valley"><g transform="translate(19 0) skewX(-12) scale(0.96 1)" fill="#fff"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 40V0H31L37 6V21L30 27L38 40H24L17 28H12V40ZM12 10V18H25V10Z"/><path fill-rule="evenodd" transform="translate(41 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(80 0)" d="M0 0H29L37 8V32L29 40H0ZM12 10V30H25V10Z"/><path fill-rule="evenodd" transform="translate(121 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(158 0)" d="M0 0H12V40H0Z"/><path fill-rule="evenodd" transform="translate(174 0)" d="M0 0H12L26 20V0H37V40H25L11 20V40H0Z"/><path fill-rule="evenodd" transform="translate(215 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/></g><g transform="translate(10 45) skewX(-12) scale(0.9795918367346939 1)" fill="#ff412a"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H13L22 26L31 0H44L29 40H14Z"/><path fill-rule="evenodd" transform="translate(39 0)" d="M0 40L14 0H30L45 40H31L29 34H15L13 40ZM18 25H26L22 12Z"/><path fill-rule="evenodd" transform="translate(88 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(125 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(162 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(201 0)" d="M0 0H14L22 15L30 0H44L28 26V40H16V26Z"/></g></svg><div class="eyebrow rvver">Beta 0.79</div><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 16 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><svg class="logotype" viewBox="0 0 260 85" role="img" aria-label="Redline Valley"><g transform="translate(19 0) skewX(-12) scale(0.96 1)" fill="#fff"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 40V0H31L37 6V21L30 27L38 40H24L17 28H12V40ZM12 10V18H25V10Z"/><path fill-rule="evenodd" transform="translate(41 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(80 0)" d="M0 0H29L37 8V32L29 40H0ZM12 10V30H25V10Z"/><path fill-rule="evenodd" transform="translate(121 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(158 0)" d="M0 0H12V40H0Z"/><path fill-rule="evenodd" transform="translate(174 0)" d="M0 0H12L26 20V0H37V40H25L11 20V40H0Z"/><path fill-rule="evenodd" transform="translate(215 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/></g><g transform="translate(10 45) skewX(-12) scale(0.9795918367346939 1)" fill="#ff412a"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H13L22 26L31 0H44L29 40H14Z"/><path fill-rule="evenodd" transform="translate(39 0)" d="M0 40L14 0H30L45 40H31L29 34H15L13 40ZM18 25H26L22 12Z"/><path fill-rule="evenodd" transform="translate(88 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(125 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(162 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(201 0)" d="M0 0H14L22 15L30 0H44L28 26V40H16V26Z"/></g></svg><div class="eyebrow rvver">Beta 0.80</div><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 16 km of the valley. This takes a little while</p></div></div>
 
-<div id="menu" class="home"><div id="titleStack"><svg class="logotype" viewBox="0 0 260 85" role="img" aria-label="Redline Valley"><g transform="translate(19 0) skewX(-12) scale(0.96 1)" fill="#fff"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 40V0H31L37 6V21L30 27L38 40H24L17 28H12V40ZM12 10V18H25V10Z"/><path fill-rule="evenodd" transform="translate(41 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(80 0)" d="M0 0H29L37 8V32L29 40H0ZM12 10V30H25V10Z"/><path fill-rule="evenodd" transform="translate(121 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(158 0)" d="M0 0H12V40H0Z"/><path fill-rule="evenodd" transform="translate(174 0)" d="M0 0H12L26 20V0H37V40H25L11 20V40H0Z"/><path fill-rule="evenodd" transform="translate(215 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/></g><g transform="translate(10 45) skewX(-12) scale(0.9795918367346939 1)" fill="#ff412a"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H13L22 26L31 0H44L29 40H14Z"/><path fill-rule="evenodd" transform="translate(39 0)" d="M0 40L14 0H30L45 40H31L29 34H15L13 40ZM18 25H26L22 12Z"/><path fill-rule="evenodd" transform="translate(88 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(125 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(162 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(201 0)" d="M0 0H14L22 15L30 0H44L28 26V40H16V26Z"/></g></svg><div class="eyebrow rvver">Beta 0.79</div><nav id="titleNav" aria-label="Drive"><button id="go0" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 21M16 3l5 18M12 4v2m0 4v3m0 5v2"/></svg>Free Roam</button><button id="go1" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c4-5 10 4 15-1v11c-6 5-11-4-15 0M10 4v4h5V5m-5 7V8H5m10 5V9h5"/></svg>Circuit Race</button><button id="go10" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11l-2 3 2 3H4M15 14c3 0 5 1.5 5 3.5S18 21 15 21s-5-1.5-5-3.5 2-3.5 5-3.5Z"/></svg>Grand Prix</button><button id="go2" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 9 5l4 7 3-5 6 11H2ZM7 9l2 2 2-2"/></svg>Dirt Rally</button><button id="go3" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l1 6-6 1 5 4-2 6 7-3 6 4-1-6 5-3-6-2 1-7-5 4Z"/></svg>Demolition Derby</button><button id="go4" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3ZM7 11h10M7 15h7"/></svg>Campaign</button><button id="go5" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c6 6 6 14 0 20-6-6-6-14 0-20Z"/></svg>Multiplayer</button></nav><div class="footnav"><button id="go6" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20V8l10-5 10 5v12M6 20V10h12v10M6 14h12M6 18h12"/></svg>Garage</button><button id="go7" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m6 2v4m-8 2v4"/></svg>Settings</button><button id="go8" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM6 9h1m4 0h1m4 0h1M8 15h8"/></svg>Controls</button><button id="go9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>Reviews</button></div></div><section id="menuPanel"><button class="backbtn" id="backHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l7-7M4 12l7 7"/></svg>Main menu</button><h2 id="panelTitle"></h2>
+<div id="menu" class="home"><div id="titleStack"><svg class="logotype" viewBox="0 0 260 85" role="img" aria-label="Redline Valley"><g transform="translate(19 0) skewX(-12) scale(0.96 1)" fill="#fff"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 40V0H31L37 6V21L30 27L38 40H24L17 28H12V40ZM12 10V18H25V10Z"/><path fill-rule="evenodd" transform="translate(41 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(80 0)" d="M0 0H29L37 8V32L29 40H0ZM12 10V30H25V10Z"/><path fill-rule="evenodd" transform="translate(121 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(158 0)" d="M0 0H12V40H0Z"/><path fill-rule="evenodd" transform="translate(174 0)" d="M0 0H12L26 20V0H37V40H25L11 20V40H0Z"/><path fill-rule="evenodd" transform="translate(215 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/></g><g transform="translate(10 45) skewX(-12) scale(0.9795918367346939 1)" fill="#ff412a"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H13L22 26L31 0H44L29 40H14Z"/><path fill-rule="evenodd" transform="translate(39 0)" d="M0 40L14 0H30L45 40H31L29 34H15L13 40ZM18 25H26L22 12Z"/><path fill-rule="evenodd" transform="translate(88 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(125 0)" d="M0 0H12V30H33V40H0Z"/><path fill-rule="evenodd" transform="translate(162 0)" d="M0 0H35V10H12V15H31V24H12V30H35V40H0Z"/><path fill-rule="evenodd" transform="translate(201 0)" d="M0 0H14L22 15L30 0H44L28 26V40H16V26Z"/></g></svg><div class="eyebrow rvver">Beta 0.80</div><nav id="titleNav" aria-label="Drive"><button id="go0" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 3 21M16 3l5 18M12 4v2m0 4v3m0 5v2"/></svg>Free Roam</button><button id="go1" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c4-5 10 4 15-1v11c-6 5-11-4-15 0M10 4v4h5V5m-5 7V8H5m10 5V9h5"/></svg>Circuit Race</button><button id="go10" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h11l-2 3 2 3H4M15 14c3 0 5 1.5 5 3.5S18 21 15 21s-5-1.5-5-3.5 2-3.5 5-3.5Z"/></svg>Grand Prix</button><button id="go2" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18 9 5l4 7 3-5 6 11H2ZM7 9l2 2 2-2"/></svg>Dirt Rally</button><button id="go3" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l1 6-6 1 5 4-2 6 7-3 6 4-1-6 5-3-6-2 1-7-5 4Z"/></svg>Demolition Derby</button><button id="go4" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3ZM7 11h10M7 15h7"/></svg>Campaign</button><button id="go5" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c6 6 6 14 0 20-6-6-6-14 0-20Z"/></svg>Multiplayer</button></nav><div class="footnav"><button id="go6" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20V8l10-5 10 5v12M6 20V10h12v10M6 14h12M6 18h12"/></svg>Garage</button><button id="go7" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10M10 4v4m6 2v4m-8 2v4"/></svg>Settings</button><button id="go8" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3ZM6 9h1m4 0h1m4 0h1M8 15h8"/></svg>Controls</button><button id="go9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>Reviews</button></div></div><section id="menuPanel"><button class="backbtn" id="backHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4l7-7M4 12l7 7"/></svg>Main menu</button><h2 id="panelTitle"></h2>
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
     <div id="lTop" class="hidden"><div id="lHost" class="row"><button class="btn2 primary" id="lRace">Start race</button><button class="btn2" id="lRoam">Free roam together</button><button class="btn2" id="lDirt">Dirt rally</button></div>
       <div id="lWait" class="small"></div>
@@ -502,6 +518,13 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
   <div class="card wide">
     <div class="eyebrow">Options</div>
     <h2>Settings</h2>
+    <div class="grp" id="acctGrp"><div class="label">Account</div>
+      <div class="small" id="acctNow" style="margin:0 0 6px"></div>
+      <div class="row" id="acctRen"><input id="acctNewName" maxlength="14" spellcheck="false" autocomplete="off" aria-label="New username"><button class="chip" id="acctRenGo">Change username</button></div>
+      <div class="row" id="acctPinRow" style="margin-top:6px"><input id="acctOldPin" type="password" inputmode="numeric" maxlength="8" placeholder="Old PIN" aria-label="Old PIN"><input id="acctNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" aria-label="New PIN"><button class="chip" id="acctPinGo">Change PIN</button></div>
+      <div class="row" style="margin-top:6px"><button class="chip" id="acctSetOut">Sign out</button><button class="chip" id="acctSetIn">Sign in or create an account</button></div>
+      <div class="row" id="acctDelRow" style="margin-top:6px"><input id="acctDelPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN to delete the account"><button class="chip" id="acctDelGo">Delete account</button></div>
+      <div class="small" id="acctSetMsg" style="margin-top:6px"></div></div>
     <div class="grp"><div class="label">Sound</div><div class="small" style="margin:0px 0 5px">Master volume</div><div class="row" data-vol="0"><button class="chip" data-v="0">Off</button><button class="chip" data-v="0.25">25%</button><button class="chip" data-v="0.5">50%</button><button class="chip" data-v="0.75">75%</button><button class="chip" data-v="1">100%</button></div><div class="small" style="margin:10px 0 5px">Engines and tyres</div><div class="row" data-vol="1"><button class="chip" data-v="0">Off</button><button class="chip" data-v="0.25">25%</button><button class="chip" data-v="0.5">50%</button><button class="chip" data-v="0.75">75%</button><button class="chip" data-v="1">100%</button></div><div class="small" style="margin:10px 0 5px">Guns and explosions</div><div class="row" data-vol="2"><button class="chip" data-v="0">Off</button><button class="chip" data-v="0.25">25%</button><button class="chip" data-v="0.5">50%</button><button class="chip" data-v="0.75">75%</button><button class="chip" data-v="1">100%</button></div><div class="small" style="margin:10px 0 5px">Everything else · crashes, sirens, rain, beeps</div><div class="row" data-vol="3"><button class="chip" data-v="0">Off</button><button class="chip" data-v="0.25">25%</button><button class="chip" data-v="0.5">50%</button><button class="chip" data-v="0.75">75%</button><button class="chip" data-v="1">100%</button></div><div class="small" style="margin-top:8px">M turns all sound off and on.</div></div>
     <div class="grp"><div class="label">Render distance</div><div class="row" id="rdist"><button class="chip" data-rd="3000">Near · 3 km</button><button class="chip" data-rd="6000">Medium · 6 km</button><button class="chip" data-rd="12000">Far · 12 km</button><button class="chip" data-rd="0">Max · whole map</button></div><div class="small" style="margin-top:6px">How far you can see. Pick a shorter distance if the game runs slowly.</div></div>
     <div class="grp"><div class="label">On foot view</div><div class="row" id="footV"><button class="chip" data-fv="0">Third person</button><button class="chip" data-fv="1">First person</button></div><div class="small" style="margin-top:6px">Q switches any time · right click (Xbox LT) aims</div></div>
@@ -608,6 +631,288 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
   </div>
 </div>
 
+<div class="overlay" id="acctWrap">
+  <div class="card acctCard">
+    <div class="eyebrow">Redline Valley account</div>
+    <div id="acctForm">
+      <h2>Sign in</h2>
+      <div class="row" id="acctTabs"><button class="chip" data-m="in" aria-pressed="true">Sign in</button><button class="chip" data-m="up">Create account</button></div>
+      <div class="small" id="acctHint"></div>
+      <label class="acctL">Username<input id="acctUser" maxlength="14" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="3 to 14 letters"></label>
+      <label class="acctL">PIN<input id="acctPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="4 to 8 numbers"></label>
+      <label class="acctL" id="acctPin2Row" style="display:none">PIN again<input id="acctPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="type it once more"></label>
+      <div class="btns"><button class="primary" id="acctGo">Sign in</button><button id="acctGuest">Play as guest · saves on this device only</button></div>
+    </div>
+    <div id="acctAuto" style="display:none">
+      <h2>Welcome back</h2>
+      <div class="small">Loading the save of <b id="acctAutoName"></b> from your account…</div>
+      <div class="btns"><button id="acctSkip">Play now with this device's save</button><button id="acctOut">Not you? Sign out</button></div>
+    </div>
+    <div id="acctPick" style="display:none">
+      <h2>Which save?</h2>
+      <div class="small">Your account and this device have different progress. Pick the one to keep. The other one is replaced.</div>
+      <div class="btns"><button class="primary acctSave" id="acctUseA"><span>Account's save</span><small id="acctPickA"></small></button>
+      <button class="acctSave" id="acctUseB"><span>This device's save</span><small id="acctPickB"></small></button></div>
+    </div>
+    <div class="small acctMsg" id="acctMsg" role="status"></div>
+  </div>
+</div>
+<div class="overlay hidden" id="acctNewer">
+  <div class="card acctCard">
+    <div class="eyebrow">Your account</div>
+    <h2>Newer progress</h2>
+    <div class="small">You played on another device since this one last saved. Load that progress (the game restarts), or keep this device's and replace it.</div>
+    <div class="btns"><button class="primary acctSave" id="acctLoad"><span>Load the other device's save</span><small id="acctNewA"></small></button>
+    <button class="acctSave" id="acctKeep"><span>Keep this device's save</span><small id="acctNewB"></small></button></div>
+  </div>
+</div>
+<div id="acctToast" role="status"></div>
+<script>
+/* ================= v0.79 accounts: username + PIN, one saved game that follows you to any device =================
+   Runs before the game. The game module waits on RVACCT.ready, so the save it reads at start is already the account's.
+   rv_acct on this device: { u: username, t: sign-in token, rev: account save number last seen here, h: fingerprint of the save at that moment }
+   or { guest: 1 }. The progress that syncs is the list in KEYS (campaign, money, cars and mods, homes, estates, weapons, items, records, first-drive goals).
+   Settings (graphics, sound, controller) stay on each device. */
+(function () {
+  const API = 'https://redline-valley-accounts.onrender.com';
+  const KEYS = ['rv_camp', 'rv_money', 'rv_coll', 'rv_best', 'rv_goals', 'rv_inv', 'rv_homes', 'rv_guns', 'rv_gun', 'rv_est'];
+  const PUSH_EVERY = 30000;
+  const $ = id => document.getElementById(id);
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} },
+  };
+  const api = () => (ls.get('rv_api') || API).replace(/\/+$/, ''); // rv_api lets a test page point at a local server
+  const snap = () => { const d = {}; for (const k of KEYS) { const v = ls.get(k); if (v != null) d[k] = v; } return d; };
+  const fp = d => { const s = JSON.stringify(KEYS.map(k => d[k] == null ? null : String(d[k]))); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; };
+  const apply = d => { for (const k of KEYS) ls.set(k, d && d[k] != null ? String(d[k]) : null); };
+  const J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+  // what a save holds, in words, for the "which save do you keep" question
+  function sum(d) {
+    const camp = J(d.rv_camp), coll = J(d.rv_coll), est = J(d.rv_est), homes = J(d.rv_homes);
+    let cars = 0; if (coll && typeof coll === 'object') for (const id in coll) cars += coll[id] && Array.isArray(coll[id].list) ? coll[id].list.length : 1;
+    const mis = camp && Array.isArray(camp.done) ? camp.done.reduce((a, b) => a + (b ? 1 : 0), 0) : camp && camp.i | 0;
+    const prop = (Array.isArray(est) ? est.length : 0) + (homes && typeof homes === 'object' ? Object.keys(homes).length : 0);
+    const money = d.rv_money != null ? +d.rv_money : 300;
+    return { money, mis: mis || 0, cars, prop, txt: '$' + Math.round(money).toLocaleString() + ' · ' + (mis || 0) + ' of 20 missions · ' + cars + ' car' + (cars === 1 ? '' : 's') + (prop ? ' · ' + prop + ' propert' + (prop === 1 ? 'y' : 'ies') : '') };
+  }
+  // true when this device has played: anything beyond a fresh start
+  function played(d) {
+    const s = sum(d), coll = J(d.rv_coll);
+    if (s.money !== 300 || s.mis || s.prop) return true;
+    if ((+d.rv_goals | 0) > 0) return true;
+    for (const k of ['rv_inv', 'rv_guns', 'rv_best']) { const o = J(d[k]); if (o && Object.keys(o).length) return true; }
+    if (coll) for (const id in coll) { const o = coll[id]; if (!o || o.how !== 'start' || (o.list && o.list.length > 1) || o.up || o.rim || o.l) return true; }
+    return false;
+  }
+  let A = J(ls.get('rv_acct')); if (!A || typeof A !== 'object') A = null;
+  const keep = () => ls.set('rv_acct', A ? JSON.stringify(A) : null);
+
+  /* ---------- talking to the account server ---------- */
+  let wakeT = 0;
+  async function call(method, path, body, opt) {
+    opt = opt || {};
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), opt.timeout || 70000);
+    wakeT = setTimeout(() => say('Waking up the account server. The first sign-in after a quiet spell can take up to a minute…', 'wait'), 3500);
+    try {
+      const h = { 'Content-Type': 'application/json' }; if (A && A.t && !opt.noAuth) h.Authorization = 'Bearer ' + A.t;
+      const r = await fetch(api() + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal, cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      return Object.assign({ status: r.status }, j);
+    } catch (e) { return { status: 0, error: ctl.signal.aborted ? 'The account server did not answer in time.' : 'Could not reach the account server. Check the internet connection.' }; }
+    finally { clearTimeout(to); clearTimeout(wakeT); }
+  }
+
+  /* ---------- the sign-in card ---------- */
+  let done, mode = 'in';
+  const ready = new Promise(r => { done = r; });
+  const box = () => $('acctWrap');
+  function say(t, kind) { const e = $('acctMsg'); if (!e) return; e.textContent = t || ''; e.className = 'small acctMsg' + (kind ? ' ' + kind : ''); }
+  function busy(on) { for (const b of document.querySelectorAll('#acctWrap button, #acctWrap input')) b.disabled = !!on; }
+  function view(v) { // v: 'form' | 'pick' | 'auto'
+    const w = box(); if (!w) return;
+    w.classList.remove('hidden');
+    for (const id of ['acctForm', 'acctPick', 'acctAuto']) $(id).style.display = id === 'acct' + v[0].toUpperCase() + v.slice(1) ? '' : 'none';
+  }
+  function setMode(m) {
+    mode = m;
+    for (const b of document.querySelectorAll('#acctTabs .chip')) b.setAttribute('aria-pressed', b.dataset.m === m);
+    $('acctPin2Row').style.display = m === 'up' ? '' : 'none';
+    $('acctGo').textContent = m === 'up' ? 'Create account' : 'Sign in';
+    $('acctPin').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('acctHint').textContent = m === 'up' ? 'Pick a username nobody has yet and a PIN of 4 to 8 numbers. Don\'t use your real name. What you have on this device moves into the new account.' : 'Sign in to carry on with your campaign, money and cars from any device.';
+    say('');
+  }
+  function finish(msg) { const w = box(); if (w) w.classList.add('hidden'); if (msg) toast(msg); startSync(); done(); }
+  function toast(t) { const e = $('acctToast'); if (!e) return; e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 4200); }
+
+  async function submit() {
+    const u = $('acctUser').value.replace(/\s+/g, ' ').trim(), pin = $('acctPin').value.trim();
+    if (u.length < 3 || u.length > 14) return say('Usernames are 3 to 14 letters long.', 'bad');
+    if (!/^\d{4,8}$/.test(pin)) return say('Your PIN is 4 to 8 numbers.', 'bad');
+    if (mode === 'up' && $('acctPin2').value.trim() !== pin) return say('The two PINs are not the same.', 'bad');
+    busy(true); say(mode === 'up' ? 'Creating your account…' : 'Signing in…', 'wait');
+    const local = snap();
+    if (mode === 'up') {
+      const r = await call('POST', '/api/signup', { u, pin, data: local }, { noAuth: true });
+      busy(false);
+      if (!r.t) return say(r.error || 'That did not work. Try again.', 'bad');
+      A = { u: r.u, t: r.t, rev: r.rev, h: fp(local) }; keep(); ls.set('rv_name', r.u);
+      return finish('Account ' + r.u + ' made. Your progress now saves to it.');
+    }
+    const r = await call('POST', '/api/signin', { u, pin }, { noAuth: true });
+    if (!r.t) { busy(false); return say((r.error || 'That did not work. Try again.') + (r.left && r.left < 3 ? ' ' + r.left + ' tries left before a short lock.' : ''), 'bad'); }
+    const prev = A && A.u && A.u.toLowerCase() === r.u.toLowerCase() ? A : null; // same account as before on this device
+    A = { u: r.u, t: r.t, rev: prev ? prev.rev : -1, h: prev ? prev.h : '' }; keep(); ls.set('rv_name', r.u);
+    const g = await call('GET', '/api/save');
+    busy(false);
+    if (g.status !== 200) { say(g.error || 'Could not load your save.', 'bad'); return; }
+    await settle(g, local);
+  }
+  // decides between the account's save and this device's save after a sign-in or at start
+  async function settle(g, local) {
+    const cloud = g.data || {}, cloudPlayed = played(cloud), localPlayed = played(local), lh = fp(local);
+    const unsynced = A.h !== lh; // this device changed since its last sync with this account (or never synced)
+    if (!cloudPlayed && g.rev === 0) { // brand-new account with nothing in it: this device's save goes up
+      A.rev = 0; A.h = ''; keep(); return finish('Signed in as ' + A.u + '.');
+    }
+    if (fp(cloud) === lh) { A.rev = g.rev; A.h = lh; keep(); return finish('Signed in as ' + A.u + '.'); }
+    if (!unsynced || !localPlayed) { apply(cloud); A.rev = g.rev; A.h = fp(cloud); keep(); return finish('Signed in as ' + A.u + (cloudPlayed ? '. Your account\'s progress is loaded.' : '.')); }
+    if (g.rev === A.rev) { keep(); return finish('Signed in as ' + A.u + '.'); } // only this device moved on: it uploads
+    return pick(g, local);
+  }
+  function pick(g, local) {
+    return new Promise(res => {
+      view('pick');
+      $('acctPickA').textContent = sum(g.data || {}).txt;
+      $('acctPickB').textContent = sum(local).txt;
+      $('acctUseA').onclick = () => { apply(g.data || {}); A.rev = g.rev; A.h = fp(g.data || {}); keep(); finish('Loaded your account\'s save.'); res(); };
+      $('acctUseB').onclick = async () => {
+        busy(true); say('Saving this device\'s progress to your account…', 'wait');
+        const r = await call('PUT', '/api/save', { base: g.rev, data: local, force: true }); busy(false);
+        if (!r.rev) return say(r.error || 'Could not save. Try again.', 'bad');
+        A.rev = r.rev; A.h = fp(local); keep(); finish('This device\'s save is now on your account.'); res();
+      };
+    });
+  }
+  function guest() { A = { guest: 1 }; keep(); finish(); }
+  function showForm(m, msg) { view('form'); setMode(m || (A && A.u ? 'in' : 'up')); if (A && A.u) $('acctUser').value = A.u; if (msg) say(msg, 'bad'); setTimeout(() => ($('acctUser').value ? $('acctPin') : $('acctUser')).focus(), 50); }
+
+  async function boot() {
+    const w = box(); if (!w) return done();
+    for (const b of document.querySelectorAll('#acctTabs .chip')) b.onclick = () => setMode(b.dataset.m);
+    $('acctGo').onclick = submit;
+    $('acctGuest').onclick = guest;
+    for (const id of ['acctUser', 'acctPin', 'acctPin2']) $(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } e.stopPropagation(); };
+    $('acctPin').oninput = $('acctPin2').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); };
+    if (!A || !A.t) return showForm(A && A.u ? 'in' : 'in');
+    // signed in on this device already: pick up the account's save on the way in
+    view('auto'); $('acctAutoName').textContent = A.u;
+    $('acctSkip').onclick = () => { $('acctSkip').onclick = null; finish('Playing with this device\'s save. It will sync when the server answers.'); };
+    $('acctOut').onclick = () => { signOut(true); };
+    const local = snap();
+    const g = await call('GET', '/api/save', null, { timeout: 60000 });
+    if (!box() || box().classList.contains('hidden')) { if (g.status === 200) later(g); return; } // the player skipped ahead
+    if (g.status === 401) { A = { u: A.u }; keep(); return showForm('in', 'Please sign in again.'); }
+    if (g.status !== 200) return finish('Account server not reachable. Playing with this device\'s save; it syncs later.');
+    await settle(g, local);
+  }
+  // a reply that came after the player went in with this device's save
+  function later(g) { const lh = fp(snap()); if (g.rev !== A.rev && fp(g.data || {}) !== lh) newer(g); }
+
+  /* ---------- sync while playing ---------- */
+  let syncOn = false, pushing = false, prompt = false;
+  function startSync() {
+    if (syncOn || !A || !A.t) return; syncOn = true;
+    setInterval(() => push(), PUSH_EVERY);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) push(); else check(); });
+    addEventListener('pagehide', beacon);
+    setTimeout(push, 4000);
+  }
+  async function push(force) {
+    if (!A || !A.t || pushing || prompt) return;
+    const d = snap(), h = fp(d); if (h === A.h && !force) return;
+    pushing = true;
+    const r = await call('PUT', '/api/save', { base: A.rev < 0 ? 0 : A.rev, data: d, force: !!force });
+    pushing = false;
+    if (r.rev) { A.rev = r.rev; A.h = h; keep(); return; }
+    if (r.status === 409) { const g = await call('GET', '/api/save'); if (g.status === 200) newer(g); }
+    else if (r.status === 401) { A = { u: A.u }; keep(); toast('Signed out of your account. Sign in again in Settings to keep syncing.'); }
+  }
+  function beacon() { // the page is closing: last save
+    if (!A || !A.t || prompt) return; const d = snap(), h = fp(d); if (h === A.h) return;
+    try { fetch(api() + '/api/save', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ t: A.t, base: A.rev < 0 ? 0 : A.rev, data: d }) }); } catch (e) {}
+  }
+  async function check() { // back on this tab: has another device saved since?
+    if (!A || !A.t || prompt) return;
+    const g = await call('GET', '/api/save'); if (g.status !== 200 || g.rev === A.rev) return;
+    if (fp(snap()) === A.h) { if (fp(g.data || {}) !== A.h) newer(g); else { A.rev = g.rev; keep(); } }
+    else push();
+  }
+  function newer(g) { // another device saved: load it (restarts the game) or keep this device's
+    prompt = true; const w = $('acctNewer'); if (!w) return;
+    $('acctNewA').textContent = sum(g.data || {}).txt; $('acctNewB').textContent = sum(snap()).txt;
+    w.classList.remove('hidden');
+    $('acctLoad').onclick = () => { apply(g.data || {}); A.rev = g.rev; A.h = fp(g.data || {}); keep(); removeEventListener('pagehide', beacon); location.reload(); };
+    $('acctKeep').onclick = async () => { w.classList.add('hidden'); prompt = false; await push(true); toast('This device\'s save is on your account now.'); };
+  }
+
+  /* ---------- account settings ---------- */
+  async function signOut(reload) {
+    if (A && A.t) { await push(); call('POST', '/api/signout'); }
+    A = A && A.u ? { u: A.u } : null; keep();
+    if (reload) { removeEventListener('pagehide', beacon); location.reload(); }
+  }
+  async function rename(u) {
+    if (!A || !A.t) return { error: 'Sign in first.' };
+    const r = await call('POST', '/api/rename', { u });
+    if (r.u) { A.u = r.u; keep(); ls.set('rv_name', r.u); if (RV.onName) RV.onName(r.u); }
+    return r;
+  }
+  async function newPin(pin, newPin) { if (!A || !A.t) return { error: 'Sign in first.' }; return call('POST', '/api/pin', { pin, newPin }); }
+  async function del(pin) {
+    if (!A || !A.t) return { error: 'Sign in first.' };
+    const r = await call('POST', '/api/delete', { pin });
+    if (r.ok) { A = null; keep(); }
+    return r;
+  }
+  function drawSettings() { // fills the Account box in Settings
+    const g = $('acctGrp'); if (!g) return;
+    const on = !!(A && A.t);
+    $('acctNow').innerHTML = '';
+    const b = document.createElement('b'); b.textContent = on ? A.u : 'Guest'; $('acctNow').append(on ? 'Signed in as ' : 'Playing as ', b, on ? '. Your campaign, money, cars and mods sync to your account.' : '. Progress saves only on this device.');
+    for (const id of ['acctRen', 'acctPinRow', 'acctSetOut', 'acctDelRow']) $(id).style.display = on ? '' : 'none';
+    $('acctSetIn').style.display = on ? 'none' : '';
+    if (on) $('acctNewName').value = A.u;
+    $('acctSetMsg').textContent = '';
+  }
+  function wireSettings() {
+    const g = $('acctGrp'); if (!g) return;
+    const msg = (t, bad) => { $('acctSetMsg').textContent = t; $('acctSetMsg').style.color = bad ? '#ff8a7a' : ''; };
+    const stop = e => { if (e.key !== 'Escape') e.stopPropagation(); }; // typing here must not drive the car
+    for (const id of ['acctNewName', 'acctOldPin', 'acctNewPin', 'acctDelPin']) { $(id).onkeydown = stop; $(id).onkeyup = stop; }
+    for (const id of ['acctOldPin', 'acctNewPin', 'acctDelPin']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); };
+    $('acctRenGo').onclick = async () => { msg('Saving…'); const r = await rename($('acctNewName').value.replace(/\s+/g, ' ').trim()); if (r.u) { drawSettings(); msg('Your username is now ' + r.u + '.'); } else msg(r.error || 'That did not work.', 1); };
+    $('acctPinGo').onclick = async () => { msg('Saving…'); const r = await newPin($('acctOldPin').value, $('acctNewPin').value); if (r.ok) { $('acctOldPin').value = $('acctNewPin').value = ''; msg('PIN changed. Other devices sign in again with the new PIN.'); } else msg(r.error || 'That did not work.', 1); };
+    $('acctSetOut').onclick = () => signOut(true);
+    $('acctSetIn').onclick = () => { removeEventListener('pagehide', beacon); A = A && A.u ? { u: A.u } : null; keep(); location.reload(); };
+    let arm = 0;
+    $('acctDelGo').onclick = async () => {
+      if (!arm) { arm = 1; $('acctDelGo').textContent = 'Tap again to delete for good'; setTimeout(() => { arm = 0; $('acctDelGo').textContent = 'Delete account'; }, 4000); return; }
+      msg('Deleting…'); const r = await del($('acctDelPin').value);
+      if (r.ok) { msg('Account deleted. This device keeps its save as a guest.'); setTimeout(() => location.reload(), 1500); } else msg(r.error || 'That did not work.', 1);
+    };
+    drawSettings();
+  }
+
+  const RV = window.RVACCT = { ready, KEYS, snap, fp, sum, state: () => A, push, check, signOut, rename, newPin, del, drawSettings, onName: null };
+  // the account card and the Settings box sit above this script in the page, so they exist already.
+  // The Control Room live view (?watch=) and test pages (?noacct) skip the sign-in.
+  const q = new URLSearchParams(location.search);
+  if (q.has('watch') || q.has('noacct')) { try { $('acctWrap').classList.add('hidden'); wireSettings(); } catch (e) {} done(); return; }
+  try { wireSettings(); boot(); } catch (e) { console.error(e); try { $('acctWrap').classList.add('hidden'); } catch (e2) {} done(); }
+})();
+</script>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -625,6 +930,7 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+await (window.RVACCT ? window.RVACCT.ready : null); // v0.79: sign in first, so the saves read below are the account's
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -721,6 +1027,7 @@ if (SPECS[S.car] && !SPECS[S.car].hidden && !collHas(SPECS[S.car].id)) S.car = M
 const BEST = (() => { try { return JSON.parse(localStorage.getItem('rv_best') || '{}'); } catch (e) { return {}; } })();
 const saveBest = () => { try { localStorage.setItem('rv_best', JSON.stringify(BEST)); } catch (e) {} };
 try { const n = localStorage.getItem('rv_name'); S.name = n ? n.replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 14) || 'Driver' : 'Driver ' + (10 + Math.floor(Math.random() * 90)); } catch (e) { S.name = 'Driver ' + (10 + Math.floor(Math.random() * 90)); }
+if (window.RVACCT) window.RVACCT.onName = n => { S.name = cleanName(n); const e = document.getElementById('oName'); if (e) e.value = S.name; };
 try { const q = localStorage.getItem('rv_q'); if (q && ['ultra', 'high', 'low'].includes(q)) S.quality = q; } catch (e) {}
 S.detail = true; try { if (localStorage.getItem('rv_det') === '0') S.detail = false; } catch (e) {}
 S.carDmg = false; try { S.carDmg = localStorage.getItem('rv_dmg') === '1'; } catch (e) {} // v0.74 Settings > Car damage // Settings > Extra detail
@@ -10448,7 +10755,7 @@ $('pResume').onclick = () => pause(false);
 $('pChange').onclick = () => stuOpen('mine');
 // v0.22 settings and reviews open as their own screens (from the title menu or the pause menu)
 const OVS = ['setWrap', 'revWrap'];
-function openOv(id) { for (const o of OVS) $(o).classList.toggle('hidden', o !== id); buildMenu(); padInfo(true); if (id === 'revWrap') REV.open(); if (GP.on) gpFocus(null); }
+function openOv(id) { for (const o of OVS) $(o).classList.toggle('hidden', o !== id); if (id === 'setWrap' && window.RVACCT) window.RVACCT.drawSettings(); buildMenu(); padInfo(true); if (id === 'revWrap') REV.open(); if (GP.on) gpFocus(null); }
 function closeOv() { const o = OVS.find(o => !$(o).classList.contains('hidden')); if (!o) return false; $(o).classList.add('hidden'); if (GP.on) gpFocus(null); return true; }
 $('padSetup').onclick = padWizStart; $('pwSkip').onclick = () => { if (PADW.on) padWizNext(null); }; $('pwCancel').onclick = () => { if (PADW.on) padWizEnd(false); }; // v0.52
 $('padAuto').onclick = () => { delete PADMAPS[PADV.id]; try { localStorage.setItem('rv_pad', JSON.stringify(PADMAPS)); } catch (e) {} PADV.kind = ''; showMsg('Controller back to automatic'); };
@@ -13972,7 +14279,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.77.1';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.80';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
