@@ -284,7 +284,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="boot"><div class="in"><div class="eyebrow">Beta 0.65</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
+<div id="boot"><div class="in"><div class="eyebrow">Beta 0.66</div><h1 class="brand">REDLINE <span>VALLEY</span></h1><div class="ld"><i></i></div><p id="bootTxt">Building the valley…</p><p id="bootTip">Building all 41 km of the valley. This takes a little while</p></div></div>
 
 <div id="menu">
   <div id="startBar"><button class="go" id="start" disabled>Loading…</button>
@@ -294,7 +294,7 @@ body:has(#pause:not(.hidden)) #hpUi{display:none!important}
     <div id="bgload"></div></div>
   <div class="topbtns"><button class="bigbtn" id="openSet"><b>⚙</b>Settings</button><button class="bigbtn" id="openRev"><b>★</b>Reviews</button></div>
   <div>
-    <div class="eyebrow">Beta 0.65 · Solstice Valley</div>
+    <div class="eyebrow">Beta 0.66 · Solstice Valley</div>
     <h1 class="brand">REDLINE<br><span>VALLEY</span></h1>
     <p class="tag">Drive, fly, fight and race across a 41 km valley. Turn your car into a plane, outrun the police up to seven stars, take tanks and jets from the army, race the AI or your friends online.</p>
   </div>
@@ -1277,12 +1277,14 @@ setTimeOfDay(S.tod);
 function ctex(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const c2 = c.getContext('2d'); fitFill(c2, w); draw(c2, w, h);
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(c); t.userData.hdDraw = [w, h, draw]; // HD pack: kept so a texture drawn from another one can be redrawn sharp
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso;
   return t;
 }
+let HD_SPK = 1; // HD pack: >1 while a texture is redrawn bigger, so specks stay specks
 function speckle(g, w, h, n, cols, a = 0.5, s = 2) {
+  if (HD_SPK > 1) { n = Math.min(n * HD_SPK * HD_SPK, 250000); s /= HD_SPK; }
   for (let i = 0; i < n; i++) { g.globalAlpha = Math.random() * a; g.fillStyle = cols[(Math.random() * cols.length) | 0]; const z = Math.random() * s + 0.5; g.fillRect(Math.random() * w, Math.random() * h, z, z); }
   g.globalAlpha = 1;
 }
@@ -1317,9 +1319,71 @@ function normalFrom(src, str) { // height = brightness of a canvas texture -> ta
   return ctex(W, Hh, (g) => { const o = g.createImageData(W, Hh); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const l = L[y * W + (x + W - 1) % W] - L[y * W + (x + 1) % W], u = L[((y + Hh - 1) % Hh) * W + x] - L[((y + 1) % Hh) * W + x]; const nx = l * str, ny = -u * str, nl = Math.hypot(nx, ny, 1), k = (y * W + x) * 4; o.data[k] = (nx / nl * 0.5 + 0.5) * 255; o.data[k + 1] = (ny / nl * 0.5 + 0.5) * 255; o.data[k + 2] = (1 / nl * 0.5 + 0.5) * 255; o.data[k + 3] = 255; } g.putImageData(o, 0, 0); }, false);
 }
 const grassNrm = normalFrom(grassTex, 6);
+/* ---- HD detail pack: sharp textures streamed in by quality. Every picture is made by texgen.py (noise, cells and strokes, no outside images).
+   HD.reg(name, colour texture, normal map, roughness map) names the textures a picture replaces; HD.derive(texture, from) redraws a texture
+   that was drawn from another (the side roads, runways and crossings are drawn from the road texture). The image is swapped inside the
+   same texture, so every material that uses it changes at once, and Low puts the drawn one back. ?nohd turns it off, ?hdbase=<url> sets
+   where the pictures are. ---- */
+const HD = { reg: new Map(), der: [], man: null, base: '', tier: '', want: '', busy: false, n: 0, bytes: 0, err: '', t0: 0, ms: 0,
+  SIZE: { high: { grass: 2048, asphalt: [2048, 1024, 1024], highway: [2048, 1024, 1024], concrete: 1024, brick: 1024, shingle: 1024, siding: 1024, rock: 2048, dirt: 2048, sand: 1024 },
+          ultra: { grass: 4096, asphalt: 2048, highway: 2048, concrete: 2048, brick: 2048, shingle: 2048, siding: 2048, rock: 4096, dirt: 4096, sand: 2048 } },
+  SITE: 'https://redline-valley.onrender.com/', ONLINE: /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname),
+  U: { r: { value: null }, d: { value: null }, s: { value: null }, k: { value: new THREE.Vector3() } } };
+{ const g = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); g.wrapS = g.wrapT = THREE.RepeatWrapping; g.needsUpdate = true; HD.U.r.value = HD.U.d.value = HD.U.s.value = g; HD.grey = g; }
+function hdReg(name, c, n, r) { const e = { name, maps: { c, n, r }, orig: {} }; for (const k in e.maps) if (e.maps[k]) e.orig[k] = e.maps[k].image; HD.reg.set(name, e); return e; }
+function hdDerive(t, from) { if (t && t.userData.hdDraw) HD.der.push({ t, from, orig: t.image }); }
+function hdImg(url) { return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(im)); im.onerror = () => rej(new Error('load ' + url)); im.src = url; }); }
+function hdIndex() { // every texture in the world, by the picture (Source) it shows: clones share one, and all of them must move to the new picture together
+  const ix = HD.ix = new Map(), add = t => { if (t && t.isTexture) { let l = ix.get(t.source); if (!l) ix.set(t.source, l = new Set()); l.add(t); } };
+  scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) if (m[k] && m[k].isTexture) add(m[k]); });
+  for (const e of HD.reg.values()) for (const k in e.maps) add(e.maps[k]); for (const d of HD.der) add(d.t);
+}
+function hdSet(t, img) { // a new Source (a texture keeps its size on the graphics chip, so a bigger picture needs a fresh one); the old one is freed
+  if (!t || !img || t.image === img) return; const old = t.source, src = new THREE.Source(img), l = (HD.ix && HD.ix.get(old)) || new Set([t]); l.add(t);
+  for (const x of l) { x.dispose(); x.source = src; x.needsUpdate = true; } if (HD.ix) { HD.ix.delete(old); HD.ix.set(src, l); }
+  try { renderer.initTexture(t); } catch (e) {} }
+function hdRedraw(d, img, k) { // draw a derived texture again, k times bigger, from the sharp picture (drawImage gets the old pixel sizes)
+  const [w, h, draw] = d.t.userData.hdDraw, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'), di = g.drawImage.bind(g), K = img.width / d.from.userData.hdDraw[0];
+  g.drawImage = function (im, ...a) { if (im !== img) return di(im, ...a); if (a.length === 2) return di(im, a[0], a[1], im.width / K, im.height / K); if (a.length === 8) return di(im, a[0] * K, a[1] * K, a[2] * K, a[3] * K, a[4], a[5], a[6], a[7]); return di(im, ...a); };
+  g.scale(k, k); HD_SPK = k; try { draw(g, w, h); } finally { HD_SPK = 1; }
+  hdSet(d.t, c);
+}
+const hdTier = () => /[?&]nohd\b/.test(location.search) || GFX.safe ? '' : S.quality === 'ultra' ? 'ultra' : S.quality === 'high' ? 'high' : '';
+async function hdManifest() {
+  const q = (/[?&]hdbase=([^&]+)/.exec(location.search) || [])[1], bases = q ? [decodeURIComponent(q)] : HD.ONLINE ? ['assets/hd/', HD.SITE + 'assets/hd/'] : [HD.SITE + 'assets/hd/'];
+  for (const b of bases) { try { const r = await fetch(b + 'manifest.json', { mode: 'cors', cache: 'no-cache' }); if (r.ok) { HD.man = await r.json(); HD.base = b; return true; } } catch (e) {} }
+  HD.err = 'no pictures at ' + bases.join(' or '); return false;
+}
+async function hdApply() { // load (or put back) the pictures for the current quality; one picture at a time, a short rest between, so frames keep coming
+  HD.want = hdTier(); if (HD.busy) return; HD.busy = true;
+  try { hdIndex();
+    while (HD.tier !== HD.want) {
+      const tier = HD.want; HD.t0 = performance.now();
+      if (!tier) { for (const e of HD.reg.values()) for (const k in e.orig) hdSet(e.maps[k], e.orig[k]); for (const d of HD.der) hdSet(d.t, d.orig); HD.U.k.value.set(0, 0, 0); HD.tier = ''; break; }
+      if (!HD.man && !(await hdManifest())) { console.warn('HD pack:', HD.err); break; }
+      let ok = true;
+      for (const [name, size] of Object.entries(HD.SIZE[tier])) {
+        if (HD.want !== tier) { ok = false; break; }
+        const m = HD.man.tex[name]; if (!m) continue; const fit = want => m.sizes.includes(want) ? want : Math.max(...m.sizes.filter(v => v <= want), Math.min(...m.sizes));
+        const e = HD.reg.get(name), lay = { rock: 'r', dirt: 'd', sand: 's' }[name];
+        if (!e && !lay) continue;
+        for (const k of m.maps) { const sz = fit(Array.isArray(size) ? size['cnr'.indexOf(k)] : size);
+          const t = lay ? (k === 'c' ? 'lay' : null) : e.maps[k]; if (!t) continue;
+          let img; try { img = await hdImg(HD.base + name + '/' + sz + '/' + k + '.jpg'); } catch (er) { HD.err = er.message; ok = false; continue; }
+          HD.n++; HD.bytes += img.width * img.height * 4;
+          if (lay) { const tx = new THREE.Texture(img); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = maxAniso; tx.needsUpdate = true; try { renderer.initTexture(tx); } catch (er) {} const u = HD.U[lay]; if (u.value !== HD.grey) u.value.dispose(); u.value = tx; HD.U.k.value[{ r: 'x', d: 'y', s: 'z' }[lay]] = 1; }
+          else { hdSet(t, img); if (k === 'c') for (const d of HD.der) if (d.from === t) hdRedraw(d, img, Math.min(tier === 'ultra' ? 4 : 2, img.width / t.userData.hdDraw[0])); }
+          await new Promise(r => setTimeout(r, 120));
+        }
+      }
+      if (HD.want === tier) { HD.tier = tier; HD.ms = Math.round(performance.now() - HD.t0); if (!ok) console.warn('HD pack: some pictures did not load', HD.err); }
+    }
+  } finally { HD.busy = false; }
+}
 // v0.19 tarmac: grainy normal detail and smoother, shinier wheel tracks (the lanes catch the light when you drive toward the sun)
 const asphaltNrm = normalFrom(asphaltTex, 3.5);
-const roadRough = ctex(512, 1024, (g, w, h) => {
+const roadRough = ctex(512, 1024, (g, w, h) => { // (HD.reg('asphalt') below the road texture block)
   g.fillStyle = 'rgb(255,255,255)'; g.fillRect(0, 0, w, h);
   const lg = g.createLinearGradient(0, 0, w, 0);
   for (const [a, v] of [[0.16, 255], [0.3, 205], [0.44, 255], [0.56, 255], [0.7, 205], [0.84, 255]]) lg.addColorStop(a, `rgb(${v},${v},${v})`);
@@ -1338,6 +1402,7 @@ const concreteTex = ctex(512, 512, (g, w, h) => {
   for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(30,30,30,.18)'; g.lineWidth = 1; g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (Math.random() - 0.5) * 60; y += (Math.random() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
 });
 concreteTex.repeat.set(20, 20);
+hdReg('grass', grassTex, grassNrm); hdReg('asphalt', asphaltTex, asphaltNrm, roadRough); hdReg('highway', highwayTex); hdReg('concrete', concreteTex);
 const gravelTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#a08f72'; g.fillRect(0, 0, w, h); speckle(g, w, h, 20000, ['#c4b391', '#7d6d55', '#d8cbb0', '#8e7d61'], 0.8, 2.5); });
 const chevronTex = ctex(256, 64, (g, w, h) => { g.fillStyle = '#1b1b1d'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2b51d'; for (let x = -h; x < w + h; x += 48) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 24, h); g.lineTo(x + 24 + h, 0); g.lineTo(x + h, 0); g.fill(); } });
 const checkerTex = ctex(256, 64, (g, w, h) => { const s = 16; for (let y = 0; y < h / s; y++) for (let x = 0; x < w / s; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#eee'; g.fillRect(x * s, y * s, s, s); } });
@@ -1900,10 +1965,10 @@ const MEADOW_GLSL = `vec4 meadow(vec2 p){ vec2 q = mat2(0.7986,-0.6018,0.6018,0.
   t = mix(t, t * vec3(0.74,0.9,0.66), smoothstep(0.6, 0.82, l*0.8 + a*0.2) * 0.55);  // lush dark green
   return vec4(t, a*0.6 + l*0.4); }`;
 terrainMat.onBeforeCompile = sh => {
-  Object.assign(sh.uniforms, TU); sh.uniforms.uCrA = { value: CRAT.u }; sh.uniforms.uTunA = { value: TUN.boxA || [] }; sh.uniforms.uTunB = { value: TUN.boxB || [] }; sh.uniforms.uMilA = { value: MIL.uA }; sh.uniforms.uMilB = { value: MIL.uB }; sh.uniforms.uDrtA = { value: DIRT.uA }; sh.uniforms.uDrtB = { value: DIRT.uB }; sh.uniforms.uSwA = { value: ISL.swU };
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSlope;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed,1.0)).xyz; vSlope = objectNormal.y;');
+  Object.assign(sh.uniforms, TU); sh.uniforms.uHdR = HD.U.r; sh.uniforms.uHdD = HD.U.d; sh.uniforms.uHdS = HD.U.s; sh.uniforms.uHdK = HD.U.k; sh.uniforms.uCrA = { value: CRAT.u }; sh.uniforms.uTunA = { value: TUN.boxA || [] }; sh.uniforms.uTunB = { value: TUN.boxB || [] }; sh.uniforms.uMilA = { value: MIL.uA }; sh.uniforms.uMilB = { value: MIL.uB }; sh.uniforms.uDrtA = { value: DIRT.uA }; sh.uniforms.uDrtB = { value: DIRT.uB }; sh.uniforms.uSwA = { value: ISL.swU };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vSlope; varying vec3 vONr;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed,1.0)).xyz; vSlope = objectNormal.y; vONr = objectNormal;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP; varying float vSlope; uniform float uTime; uniform vec3 uSun; uniform vec4 uTunA[4]; uniform vec4 uTunB[4]; uniform vec4 uMilA; uniform vec4 uMilB; uniform vec4 uDrtA[4]; uniform vec4 uDrtB[4]; uniform vec4 uSwA[6]; uniform vec4 uCrA[16];
+varying vec3 vWP; varying float vSlope; varying vec3 vONr; uniform sampler2D uHdR; uniform sampler2D uHdD; uniform sampler2D uHdS; uniform vec3 uHdK; uniform float uTime; uniform vec3 uSun; uniform vec4 uTunA[4]; uniform vec4 uTunB[4]; uniform vec4 uMilA; uniform vec4 uMilB; uniform vec4 uDrtA[4]; uniform vec4 uDrtB[4]; uniform vec4 uSwA[6]; uniform vec4 uCrA[16];
 ${NOISE_GLSL}
 ${MEADOW_GLSL}`)
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
@@ -1928,15 +1993,21 @@ diffuseColor.rgb *= tint;
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.3,1.1,0.75), smoothstep(80.0, 190.0, vWP.y + mn * 50.0) * 0.6);
 // bare earth on steeper slopes
 float dirt = smoothstep(0.93, 0.84, vSlope) * (0.5 + 0.5 * vn(vWP.xz * 0.08));
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36,0.28,0.19) * (0.8 + 0.4 * vn(vWP.xz * 0.6)), dirt * 0.75);
+vec3 hdD = vec3(1.0); if (uHdK.y > 0.0 && dirt > 0.01) hdD = mix(vec3(1.0), (texture2D(uHdD, vWP.xz * 0.22).rgb * 0.65 + texture2D(uHdD, vWP.zx * 0.061 + 0.37).rgb * 0.35) * 2.0, uHdK.y * (1.0 - smoothstep(250.0, 800.0, camD)));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36,0.28,0.19) * (0.8 + 0.4 * vn(vWP.xz * 0.6)) * hdD, dirt * 0.75);
 float rn = vn(vWP.xz*0.15)*0.5 + vn(vWP.xz*0.9)*0.3 + vn(vWP.xy*0.3+vWP.zy*0.3)*0.2;
 vec3 rock = mix(vec3(0.24,0.23,0.21), vec3(0.42,0.4,0.36), rn) * (0.84 + 0.3 * vn(vec2(vWP.y * 0.35, (vWP.x + vWP.z) * 0.02)));
 float rk = clamp(smoothstep(0.84, 0.64, vSlope) + smoothstep(420.0, 900.0, vWP.y + mn*90.0), 0.0, 1.0);
+if (uHdK.x > 0.0 && rk > 0.01) { vec3 an = abs(normalize(vONr)); an *= an; an /= an.x + an.y + an.z; float hf = uHdK.x * (1.0 - smoothstep(400.0, 1200.0, camD));
+  vec3 t1 = texture2D(uHdR, vWP.zy * 0.09).rgb * an.x + texture2D(uHdR, vWP.xy * 0.09).rgb * an.z + texture2D(uHdR, vWP.xz * 0.09).rgb * an.y;
+  vec3 t2 = texture2D(uHdR, vWP.zy * 0.021 + 0.31).rgb * an.x + texture2D(uHdR, vWP.xy * 0.021 + 0.53).rgb * an.z + texture2D(uHdR, vWP.xz * 0.021 + 0.71).rgb * an.y;
+  rock *= mix(vec3(1.0), (t1 * 0.6 + t2 * 0.4) * 2.0, hf); }
 diffuseColor.rgb = mix(diffuseColor.rgb, rock, rk);
 float snow = smoothstep(1600.0, 1950.0, vWP.y + mn*200.0) * smoothstep(0.62, 0.85, vSlope);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92,0.93,0.95), snow);
 float sand = max(smoothstep(-1.6, -3.4, vWP.y), smoothstep(3.2, 0.8, vWP.y) * smoothstep(16200.0, 16900.0, length(vWP.xz)));
-diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.66,0.58,0.43), vec3(0.3,0.28,0.22), smoothstep(-4.0, -7.0, vWP.y)), sand);
+vec3 hdS = vec3(1.0); if (uHdK.z > 0.0 && sand > 0.01) hdS = mix(vec3(1.0), texture2D(uHdS, vWP.xz * 0.2).rgb * 2.0, uHdK.z * (1.0 - smoothstep(150.0, 600.0, camD)));
+diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.66,0.58,0.43), vec3(0.3,0.28,0.22), smoothstep(-4.0, -7.0, vWP.y)) * hdS, sand);
 { float sw = 0.0; for (int q = 0; q < 6; q++) sw = max(sw, 1.0 - smoothstep(0.7, 1.0, length((vWP.xz - uSwA[q].xy) * uSwA[q].zw)));
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.115,0.105,0.065), vec3(0.17,0.21,0.085), vn(vWP.xz * 0.11)), sw * smoothstep(4.5, 1.5, vWP.y)); }
 // drifting cloud shadows
@@ -2135,10 +2206,10 @@ function roadDist2(x, z, self) { let best = 1e9; const cx = Math.floor(x / RG), 
 const TOWNS_NEAR = () => false;
 const sideTex = ctex(256, 1024, (g, w, h) => { g.drawImage(asphaltTex.image, 0, 0, w, h); g.fillStyle = 'rgba(240,236,226,.9)'; for (let y = 0; y < h; y += 256) g.fillRect(w / 2 - 3, y, 6, 128); g.fillRect(6, 0, 5, h); g.fillRect(w - 11, 0, 5, h); });
 const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.86, envMapIntensity: 0.62, roughnessMap: roadRough, normalMap: asphaltNrm, normalScale: new THREE.Vector2(0.32, 0.32), polygonOffset: true, polygonOffsetFactor: -3 });
-wetify(sideMat);
+wetify(sideMat); hdDerive(sideTex, asphaltTex);
 const runwayTex = ctex(256, 1024, (g, w, h) => { g.drawImage(asphaltTex.image, 0, 0, w, h); g.fillStyle = 'rgba(240,236,226,.92)'; for (let y = 0; y < h; y += 256) g.fillRect(w / 2 - 2, y, 4, 150); g.fillRect(4, 0, 4, h); g.fillRect(w - 8, 0, 4, h); g.fillStyle = 'rgba(255,196,40,.8)'; for (let y = 64; y < h; y += 512) for (const x of [0.25, 0.75]) g.fillRect(w * x - 1.5, y, 3, 60); });
 const runwayMat = new THREE.MeshStandardMaterial({ map: runwayTex, roughness: 0.84, envMapIntensity: 0.62, roughnessMap: roadRough, normalMap: asphaltNrm, normalScale: new THREE.Vector2(0.32, 0.32), polygonOffset: true, polygonOffsetFactor: -3 });
-wetify(runwayMat);
+wetify(runwayMat); hdDerive(runwayTex, asphaltTex);
 const vergeTex = grassTex.clone(); vergeTex.repeat.set(1, 1); vergeTex.needsUpdate = true;
 const vergeMat = new THREE.MeshStandardMaterial({ map: vergeTex, color: 0xb8c0a0, roughness: 1, side: THREE.DoubleSide });
 for (const path of sideRoads) { const W = path.w || SR; add2(pathRibbon(path, W, -W, 0.1, 0.1, 16, false, clipSurface(path)), path.runway ? runwayMat : sideMat); for (const sg of [1, -1]) { add2(pathRibbon(path, sg * W, sg * (W + 1.6), 0.08, 0.06, 8, false, clipEdge(path, sg * (W + 0.8))), shoulderMat); add2(pathRibbon(path, sg * (W + 1.6), sg * (W + 7), 0.06, -0.55, 6, false, clipVerge(path, sg * (W + 1.6), sg * (W + 7))), vergeMat); add2(pathRibbon(path, sg * (W + 7), sg * (W + 8.2), -0.55, -4, 6, false, clipVerge(path, sg * (W + 1.6), sg * (W + 7))), vergeMat); } }
@@ -2169,7 +2240,7 @@ function refreshTerrain(x0, z0, x1, z1) {
   // median brightness (in linear light) of a texture, so a patch can be tinted to match the road it sits on; lines are ignored by the median
   const medLin = tex => { const im = tex.image, cv = im.getContext ? im : null; if (!cv) return 0.03; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, v = []; for (let i = 0; i < d.length; i += 4 * 37) v.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255); v.sort((a, b) => a - b); const m = v[v.length >> 1]; return Math.pow((m + 0.055) / 1.055, 2.4); };
   const plainAsphalt = ctex(256, 256, (g, w, h) => { g.drawImage(asphaltTex.image, 40, 300, 180, 180, 0, 0, w, h); speckle(g, w, h, 4000, ['#2e2f31', '#1b1c1e', '#5a5b5e'], 0.5, 1.5); });
-  const plainNrm = normalFrom(plainAsphalt, 3.5); // v0.19: crossings get the same grain and sheen as the roads they join
+  hdDerive(plainAsphalt, asphaltTex); const plainNrm = normalFrom(plainAsphalt, 3.5); // v0.19: crossings get the same grain and sheen as the roads they join
   const nearestSeg = (path, x, z, lo, hi) => { // distance to polyline segments lo..hi, with the height and tangent there
     let bd = 1e9, by = 0, tx = 0, tz = 1, px = 0, pz = 0;
     for (let i = lo; i < hi; i++) { const a = path.pts[i], b = path.pts[i + 1], ex = b.x - a.x, ez = b.z - a.z, L2 = ex * ex + ez * ez || 1; const t = clamp(((x - a.x) * ex + (z - a.z) * ez) / L2, 0, 1); const qx = a.x + ex * t, qz = a.z + ez * t, d = Math.hypot(x - qx, z - qz); if (d < bd) { bd = d; by = a.y + (b.y - a.y) * t; const l = Math.sqrt(L2); tx = ex / l; tz = ez / l; px = qx; pz = qz; } }
@@ -3498,6 +3569,7 @@ const HOUSES = (() => {
     loWall: new THREE.MeshStandardMaterial({ map: loTex, vertexColors: true, roughness: 0.85 }),
     loRoof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, flatShading: true, side: THREE.DoubleSide }),
   };
+  hdReg('brick', brk, M.brick.normalMap); hdReg('shingle', shg, M.shingle.normalMap); hdReg('siding', sid, M.siding.normalMap);
   M.shutter = new THREE.MeshStandardMaterial({ roughness: 0.5 }); M.leafI = new THREE.MeshStandardMaterial({ roughness: 0.92, flatShading: true });
   const VC = new Set(['siding', 'paint', 'door', 'shingle', 'leaf', 'loWall', 'loRoof']);
   const col = new THREE.Color();
@@ -5705,7 +5777,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
   MAT.conc.color.setRGB(1.5, 1.47, 1.4);
   // a four-lane road surface: edge lines, a double yellow line and lane dashes
   const hwy4Tex = ctex(512, 1024, (g, w, h) => { g.drawImage(asphaltTex.image, 0, 0); g.fillStyle = '#e9e6de'; g.globalAlpha = 0.9; g.fillRect(w * 0.025, 0, w * 0.012, h); g.fillRect(w * 0.963, 0, w * 0.012, h); for (const x of [0.262, 0.738]) g.fillRect(w * x - 3, 0, 6, h * 0.42); g.fillStyle = '#e8b830'; g.fillRect(w * 0.488, 0, w * 0.009, h); g.fillRect(w * 0.503, 0, w * 0.009, h); g.globalAlpha = 1; speckle(g, w, h, 6000, ['#2e2f31', '#1b1c1e'], 0.6, 1.5); });
-  hwy4Tex.wrapS = hwy4Tex.wrapT = THREE.RepeatWrapping; hwy4Tex.anisotropy = asphaltTex.anisotropy;
+  hwy4Tex.wrapS = hwy4Tex.wrapT = THREE.RepeatWrapping; hwy4Tex.anisotropy = asphaltTex.anisotropy; hdDerive(hwy4Tex, asphaltTex);
   const hwy4Mat = MAT.hwy4 = new THREE.MeshStandardMaterial({ map: hwy4Tex, roughness: 0.84, envMapIntensity: 0.62, roughnessMap: roadRough, normalMap: asphaltNrm, normalScale: new THREE.Vector2(0.32, 0.32), polygonOffset: true, polygonOffsetFactor: -2 }); wetify(hwy4Mat);
 
   // ---- Redline Gate Bridge: a red suspension bridge from the giant runway (at the end of the north-east spoke road) to the island's west coast ----
@@ -6066,7 +6138,7 @@ function updateSwamp() { const G = SWP.g; if (!G) return; const v = Math.abs(cam
   const mesh = (G, mat, cast) => { if (!G.pos.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.uv, 2)); g.setIndex(G.idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = !!cast; scene.add(m); return m; };
   const vcol = (g, hex, k = 1) => { const h = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(h.attributes)) if (!['position', 'normal'].includes(a)) h.deleteAttribute(a); const c = new THREE.Color(hex), n = h.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r * k; a[i * 3 + 1] = c.g * k; a[i * 3 + 2] = c.b * k; } h.setAttribute('color', new THREE.BufferAttribute(a, 3)); return h; };
   const xf = (g, x, y, z, ry = 0) => { if (ry) g.rotateY(ry); return g.translate(x, y, z); };
-  const tarTex = ctex(256, 256, (g, w, h) => { g.drawImage(asphaltTex.image, 40, 300, 180, 180, 0, 0, w, h); speckle(g, w, h, 4000, ['#2e2f31', '#1b1c1e', '#5a5b5e'], 0.5, 1.5); });
+  const tarTex = ctex(256, 256, (g, w, h) => { g.drawImage(asphaltTex.image, 40, 300, 180, 180, 0, 0, w, h); speckle(g, w, h, 4000, ['#2e2f31', '#1b1c1e', '#5a5b5e'], 0.5, 1.5); }); hdDerive(tarTex, asphaltTex);
   const tarMat = new THREE.MeshStandardMaterial({ map: tarTex, roughness: 0.9, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); wetify(tarMat);
   const paveMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xd2cdc0, roughness: 0.92, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); wetify(paveMat, 0.6);
   const gravTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#a39883'; g.fillRect(0, 0, w, h); speckle(g, w, h, 9000, ['#8a7f6b', '#bdb29b', '#6f6656', '#cfc6b0', '#948974'], 0.7, 2.6); });
@@ -9147,7 +9219,7 @@ function buildMenu() {
   document.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.paint = +b.dataset.i; saveSet(); buildMenu(); spawnMenuCar(); });
   document.querySelectorAll('#livery .chip').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.l === S.livery); b.onclick = () => { S.livery = +b.dataset.l; saveSet(); buildMenu(); if (player) player.m.paint.userData.U.uLiv.value = S.livery; }; });
   { const gn = $('gfxNote'); if (gn) { const plain = GFX.env && GFX.env !== 'sky'; gn.style.display = GFX.safe || plain ? '' : 'none'; gn.textContent = (GFX.safe ? 'Simple graphics mode is on (' + GFX.why + '). The glow and soft light effects are off. ' : '') + (plain ? 'Reflections are simplified on this graphics chip.' : ''); } }
-  document.querySelectorAll('#quality .chip').forEach(b => { b.setAttribute('aria-pressed', b.dataset.q === S.quality); b.onclick = () => { S.quality = b.dataset.q; try { localStorage.setItem('rv_q', S.quality); } catch (e) {} dynPR = 1; dynMS = 4; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynRef = 0; dynPrev = 0; buildMenu(); setupComposer(); }; });
+  document.querySelectorAll('#quality .chip').forEach(b => { b.setAttribute('aria-pressed', b.dataset.q === S.quality); b.onclick = () => { S.quality = b.dataset.q; try { localStorage.setItem('rv_q', S.quality); } catch (e) {} dynPR = 1; dynMS = 4; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynRef = 0; dynPrev = 0; buildMenu(); setupComposer(); hdApply(); }; });
   document.querySelectorAll('#tod .chip').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.t === S.tod); b.onclick = () => { S.tod = +b.dataset.t; saveSet(); setTimeOfDay(S.tod); buildMenu(); }; });
   document.querySelectorAll('#diff .chip').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.d === S.diff); b.onclick = () => { S.diff = +b.dataset.d; saveSet(); buildMenu(); }; });
   document.querySelectorAll('#lapsel .chip').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.n === S.lapsPref); b.onclick = () => { S.lapsPref = +b.dataset.n; saveSet(); buildMenu(); }; });
@@ -12551,7 +12623,7 @@ const REV = (() => {
 // v0.48: ?watch=TOKEN turns this page into a live view of one player's game for the Control Room (see SPEC below)
 const WATCH_TOK = (() => { try { return (new URLSearchParams(location.search).get('watch') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); } catch (e) { return ''; } })();
 const LIVE = (() => {
-  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.63';
+  const BASE = 'https://ntfy.sh/', TOPIC = 'redline-valley-live-h7q2m9x4', ADMIN = 'redline-valley-admin-h7q2m9x4', VER = '0.66';
   const PUB = {"kty":"EC","crv":"P-256","x":"DlfVb5R82alr4H2Ff81mSTSeRwUjTxOr5sBf9lsqlmo","y":"RsFj2tnqiwfGvGqY3OZjdeJ3z3XXqcfNmRAmBJyeAao"};
   let pid = ''; try { pid = localStorage.getItem('rv_pid') || ''; if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('rv_pid', pid); } } catch (e) { pid = Math.random().toString(36).slice(2, 10); }
   const ua = navigator.userAgent || '', plat = /Xbox/i.test(ua) ? 'Xbox' : /iPhone|iPad|Android|Mobi/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/.test(ua)) ? 'Phone/tablet' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Computer';
@@ -13576,11 +13648,12 @@ try { camera.position.set(560, 12, -60); camera.lookAt(520, 2, -30); camera.upda
 try { roomWarm('house'); } catch (e) { console.warn('room warm-up', e); } // v0.47.1
 PERF.n.progWarm = renderer.info.programs.length;
 $('start').disabled = false; buildMenu();
+setTimeout(() => hdApply(), 1500); // HD pack: the pictures stream in while the menu is up
 { const b = $('boot'); b.style.opacity = 0; setTimeout(() => b.remove(), 700); }
 if (WATCH_TOK) specBoot(); // v0.48 Control Room live view
 window.__nodyn = /nodyn/.test(location.search) || window.__nodyn;
 { const t0 = performance.now(); perfMerge(4096); perfBuckets(); PERF.n.mergeMs = Math.round(performance.now() - t0); } // v0.38: the world is built, join the road strips
-window.__rv = { CST, cstOut, MAPV, mapPad, mapZoom, mapW2C, flySink, DERBY, derbyBegin, derbyEnd, derbyKey, derbyNet, derbyAINet, derbyRoom, derbyHit, derbyKO, GUNFOLK, gunFolk, CRAT, craterAdd, craterOff, craterOk, nukeCrater, TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
+window.__rv = { HD, hdApply, hdReg, hdTier, CST, cstOut, MAPV, mapPad, mapZoom, mapW2C, flySink, DERBY, derbyBegin, derbyEnd, derbyKey, derbyNet, derbyAINet, derbyRoom, derbyHit, derbyKO, GUNFOLK, gunFolk, CRAT, craterAdd, craterOff, craterOk, nukeCrater, TURN, TRAF, updateTraf, trafSpawn, trafReal, trafLight, trafClear, trafKind, Car, NAV, navBuild, navSolve, navTrace, navGraph, navSet, navOff, navPick, navRoute, updateNav, MAPH, mapMe, drawBigMap, CLR, clrSpots, updateClr, CAMP, CAMP_M, campCode, campEv, campUpdate, campOpen, campGo, campCheck, campIdx, campUI, Net, DERBY, derbyBegin, derbyEnd, derbyHit, derbyWalls, derbyDrive, updateDerby, startDerby, derbyKey, derbyOf, derbyQ, POSTS, postsClear, updatePosts, sunUp, sunNear, dynInfo: () => ({ pr: dynPR, ms: dynMS, upWait: dynUpWait, dnWait: dynDnWait, noMS: dynNoMS, trial: dynTrial ? (dynTrial.up ? 'up' : 'down') : '', log: dynLog.join(' | ') }), dynSet: (pr, ms) => { dynPR = pr; dynMS = ms; dynTrial = null; dynNoMS = false; dynUpWait = 5; dynDnWait = 0; dynDnHold = 1e9; dynT = 0; dynN = 0; dynAcc = 0; dynRef = 0; dynClamp = 0; dynPrev = 0; dynLog.length = 0; setupComposer(); }, dynRes, QUAL, cones, TURB, RIGS, makeRig, makeRigParts, footRig, perfBk, perfJoin, perfAfter, PADKB, padKbOpen, padKbClose, padKbKey, gpPick, gpButtons, gpMove, GFX, gfxLook, envGood, envScene, PADV, PADW, PADSTEPS, padRead, padWizStart, GP, topBar, lobbyUI, HFW, nearestRoad, nearestRoad0, GOALS, updateGoals, RACEAI, aiGrid, RPEN, makeAI, TRACK: { pts, side, tang, N, DS, HALF, WALL }, audioOff, getAudio: () => audio, suspVisual, suspSoft, updateCamera, roomView, roomWarm, roomAhead, roomGet, ROOMS, ARMY, armySpawn, armyStrike, armyFire, updateArmy, armyClear, armyDrive, setWanted, blowUp, updateProj, updateLife, BOOM, SWP, MSW, mswamp, swampBuild, LOOT, updateLoot, roadDist, treeHide, CAS, casBuild, buildCasRoom, slotOpen, scratchOpen, scratchBuy, casKey, casClose, casPay, casPick, casSpin, casLand, casReveal, casScratch, updateCas, CAS_TP, CAS_TM, CAS_P, REST, RESTK, restBuild, buildRestRoom, jobStart, jobEnd, jobStation, jobServe, jobReady, updateJob, updateRest, restIcons, MOV, FILMS, movWatch, movStop, movNext, movFrame, updateMovie, movScreen, homeLvl, fireFast, fastDraw, buzzAudio, GUN, updateGuns, emit, hoverToggle, flyStep, flyGround, FS, fsScan, fsUpdate, fsTop, fsFoot, fsWide, fsStand, fsBlock, fsMove, obstacleCollide, nearDoor, MCHAT, bwClean, bwHit, cleanName, FLATS, onFlat, vergeK, lotStrip, roomSupports, fitText, CHAT, chatSend, chatOpen, boomFX, flyCrash, initAudio, anvBtn, anvToggle, updateAnvDoor, SND, SNDK, sndGet, sndPlay, hitSound, jetAudio, EST, ESTB, estBuild, towerBuild, buildEstRoom, estBase, rtLobby, rtPent, estBuy, estGo, rtLaunch, updateEst, estIcons, estTeleports, estOwned, bakeMerge, milLod, FL, flPad, flZone, flPaved, flUV, flXZ, flyTicket, updateAP, apShop, FADE, PLANES, milUV, milXZ, ROOFS, roofAt, underRoof, RAIN, ISL, inIsl, islZone, islAir, islSD, islPav, islSwamp, SKYP: SKY, islBegin, islEnd, islKey, islArcade, updateIsl, get ROOM() { return ROOM; }, MILX: MIL, DOORS, inDirt, inDirt0, dirtCeil, dirtDeck, dirtPut, WATER, HFIX, witness, aiSee, get DIRTR() { return DIRT.race; }, PERF, perfFrame, grassU, get grass() { return grass; }, RIVER, riverD, riverProf, riverCut, bridgeY, get BRQ() { return BRQ; }, set BRQ(v) { BRQ = v; }, H, GMASK, SUB, NEW35, inSub, inNew35, updateNew35, get audio() { return audio; }, initAudio, buildSlowModel, BOATS, boatTake, boatLeave, boatNear, boatHome, updateBoats, buildBoatModel, deckH, applyVol, boatFX, boatFire, clearParts() { for (const p of parts) p.life = 0; }, PRJ, blastMe, pjState, pjReplay, localState, syncRemotes, MIL, NUKE, milBuild, milNear, milTake, milPark, updateMil, nukeBlast, dropNuke, tankFire, dirtGhosts, buildTankModel, buildPlaneModel, milXZ, inMil, INV: () => INV, invAdd, invSell, openInv, closeInv, LOOT, updateLoot, DIRT, updateDirtT: updateDirt, hurtT: hurt, updateHealthT: updateHealth, dirtBegin, dirtEnd, dirtKey, dirtQ, DQ, dirtH, startDirtRace, HUNT, makeDeer, deerKill, deerTake, deerPrompt, updateHunt, VM, get HOMES() { return HOMES; }, homeInside, homeOutside, enterPC, exitPC, CIVIC, useRoom, ROOMS, sendToJail, takeVehicle, roomAct, exitBuilding, buildCivicCars, get ROOM() { return ROOM; }, BOOM, explode, hitHouse, HOUSES, solidAt, solidSeg, setPlaneKind, cyclePlane, hurt, openGunMenu, closeGunMenu, get OWN() { return OWN; }, WPN, fireProj, updateCombat, nextWeapon, brkSeg, boxes, obstacles, TURBS, CHAT, chatSend, chatOpen, GUN, blowUp, updateGuns, startFly, endFly, FLY, Car, FX, TUN, SKY, skyHit, tunCeil, sim(sec) { const n = Math.round(sec / FIXED); for (let i = 0; i < n; i++) { if (S.state === 'countdown') { S.cd -= FIXED; if (S.cd <= 1.2) S.state = 'race'; } physicsStep(); } }, S, get player() { return player; }, cars: () => cars, startRace, startSandbox, teleport, SPECS, RAMPS, TELEPORTS, Net, remotes, JUNCS, camera, THREE, setTimeOfDay, clouds, su, renderer, scene, gradePass: () => gradePass, meshH, mainRoads, TRAPS, sideRoads, highway, updateGrass, terrainH, DOORS, groundAt, respawnToRoad, TOWNS, SEC, SECRET, updateSecret, secLocal, touch, FIXED, readPlayerInput, DEFER, FOOT, footAction, keys, DOORS, RUNWAY, ROLLER, LIFE, shoot, buildShops, shopAction, shopNear, spawnResident, spawnCop, spawnWalker, WET, spawnRoadblock, updatePoliceAI, swapCar, PLANES, applyRD, REV, LIVE, relayJoin, mqttConnect, updateFoot, ragStart, ragUpdate, ragEnd, carHitting, footRig, WEATHER, toggleRain, updateWeather, BRK, updateBreakables, stealCar, stealTarget, startRide, stopRide, rideTarget, updateLife, setWanted, addMoney, get MONEY() { return MONEY; }, get HAS_GUN() { return HAS_GUN; }, clearLife };
 frame(); PERF.n.progFrame = renderer.info.programs.length; // v0.51.1: how many shaders the first frame still had to build = progFrame - progWarm
 </script>
 
