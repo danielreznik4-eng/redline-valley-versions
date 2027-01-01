@@ -1,0 +1,45 @@
+// Redline Valley test script 3: where the graphics time goes, by surface. Result in window.__res.
+(async () => {
+  const R = __rv, S = R.S, r = R.renderer, gl = r.getContext(), X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), H = R.QUAL.high;
+  const W = ms => new Promise(f => setTimeout(f, ms)), sum = a => a.reduce((x, y) => x + y, 0), out = { rows: [], micro: {}, mats: {}, err: [] };
+  window.__res = ''; window.__nodyn = 1; const raf = window.requestAnimationFrame.bind(window);
+  let on = 0, last = 0, fr = [], cur = null, Q = [], hold = 0, held = [];
+  const poll = () => { while (Q.length && gl.getQueryParameter(Q[0].q, gl.QUERY_RESULT_AVAILABLE)) { const z = Q.shift(); if (!gl.getParameter(X.GPU_DISJOINT_EXT)) { z.c.gpu += gl.getQueryParameter(z.q, gl.QUERY_RESULT) / 1e6; z.c.q++; } gl.deleteQuery(z.q); } };
+  const cb = f => t => { if (hold) { held.push(f); return; } if (t !== last) { if (on && last) { cur = { dt: t - last, js: 0, gpu: 0, q: 0 }; fr.push(cur); } else cur = null; last = t; poll(); }
+    let q = null; if (cur && Q.length < 60) { q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); } const c = cur, a = performance.now(); f(t); if (c) c.js += performance.now() - a; if (q) { gl.endQuery(X.TIME_ELAPSED_EXT); Q.push({ q, c }); } };
+  window.requestAnimationFrame = f => raf(cb(f));
+  const pause = () => { hold = 1; }, go = () => { hold = 0; const h = held; held = []; for (const f of h) raf(cb(f)); };
+  const meas = async (spot, name, sec = 2.5, wait = 1200) => { await W(wait); fr = []; on = 1; await W(sec * 1000); on = 0; await W(150); const g = fr.filter(c => c.q).map(c => c.gpu), n = Math.max(1, fr.length); out.rows.push([spot, name, +(1000 / (sum(fr.map(c => c.dt)) / n)).toFixed(1), +(sum(fr.map(c => c.js)) / n).toFixed(1), g.length ? +(sum(g) / g.length).toFixed(1) : 0, r.domElement.width + 'x' + r.domElement.height]); window.__part = JSON.stringify(out); };
+  out.cols = 'spot,name,fps,js ms,gpu ms,size';
+  // one timed block on the paused game; n = how often it is repeated
+  const time = async (name, f, n = 1, G = gl, XX = X, store = out.micro) => { const q = G.createQuery(); G.beginQuery(XX.TIME_ELAPSED_EXT, q); try { for (let i = 0; i < n; i++) f(i); } catch (e) { out.err.push(name + ' ' + e.message); } G.endQuery(XX.TIME_ELAPSED_EXT); G.flush(); for (let i = 0; i < 500; i++) { await W(4); if (G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { store[name] = +(G.getQueryParameter(q, G.QUERY_RESULT) / 1e6 / n).toFixed(3); break; } } window.__part = JSON.stringify(out); };
+  const chip = q => { const b = document.querySelector('#quality [data-q=' + q + ']'); if (b) b.onclick(); };
+  out.win = [innerWidth, innerHeight, devicePixelRatio];
+  
+  R.startSandbox(); await W(13000); chip('high'); R.liteSet(); R.dynSet(1, 2, 0); await W(6000);
+  const PL = R.player, TL = R.TFR.L, wp = d => { let i = 0; while (i < TL.length - 3 && TL[i][4] < d) i++; return [TL[i][0], TL[i][1], Math.atan2(TL[i + 2][0] - TL[i][0], TL[i + 2][1] - TL[i][1])]; }, spots = { eastreach: [32500, 1500, 2], w300: wp(300), w1100: wp(1100), w2400: wp(2400), w4200: wp(4200) }, keep = setInterval(() => { S.wanted = 0; S.hp = 100; }, 200);
+  const at = async k => { const [x, z, h] = spots[k]; PL.placeAt(x, z, h); S.camSnap = true; await W(7000); };
+  const nm = (o, m) => { let c = o, p = []; while (c && c !== R.scene && p.length < 3) { p.push(c.name || (c.userData && Object.keys(c.userData)[0]) || c.type); c = c.parent; } let k = ''; try { k = m.customProgramCacheKey().slice(0, 40); } catch (e) {} return p.join('<') + '|' + (m.name || m.type.replace('Mesh', '').replace('Material', '')) + m.id + (m.map ? '+map' : '') + (m.normalMap ? '+nrm' : '') + (m.transparent ? '+tr' : '') + (m.alphaTest ? '+at' : '') + (m.defines && m.defines.RV_LITE ? '+lite' : '') + ' ' + k.replace(/\s+/g, ' '); };
+  const skip = async (k, name, f) => { const o0 = r.renderBufferDirect; r.renderBufferDirect = function (c, sc, g, m, o) { if (f(m, o, g)) return; return o0.apply(this, arguments); }; await meas(k, name, 2, 600); r.renderBufferDirect = o0; }, key = m => { try { return m.customProgramCacheKey(); } catch (e) { return ''; } };
+  for (const k of Object.keys(spots)) { await at(k); R.dynSet(.5, 2, 0); await meas(k, 'x.5'); out.rows[out.rows.length - 1].push(r.info.render.triangles, r.info.render.calls);
+    R.dynSet(.25, 2, 0); await meas(k, 'x.25'); R.dynSet(.5, 2, 0); r.shadowMap.autoUpdate = false; await meas(k, 'no shadow pass'); r.shadowMap.autoUpdate = true;
+    await skip(k, 'no trees', m => key(m).startsWith('foliageSea') || key(m).startsWith('treeBark')); await skip(k, 'no light trees', m => /^foliageSea.C/.test(key(m))); await skip(k, 'no full trees', m => /^foliageSea.$/.test(key(m))); await skip(k, 'no instanced', (m, o) => o.isInstancedMesh);
+    pause(); await W(400);
+    const C = R.comp(), T = C.passes[0].t, sc = T.sc; const full = () => { r.setRenderTarget(sc); r.render(R.scene, R.camera); };
+    r.shadowMap.autoUpdate = false; R.OCC.on = true; await time(k + ' scene', full, 3);
+    for (const [i, p] of C.passes.entries()) if (i) await time(k + ' pass ' + i + ' ' + p.constructor.name, () => p.render(r, C.writeBuffer, C.readBuffer, 0.016, false), 6);
+    // geometry on its own: every surface plain white
+    const om = R.compMat.constructor; const plain = new om({ vertexShader: '#include <common>\nvoid main(){\n#ifdef USE_INSTANCING\n gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.0);\n#else\n gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);\n#endif\n}', fragmentShader: 'void main(){ gl_FragColor = vec4(1.0); }' });
+    R.scene.overrideMaterial = plain; await time(k + ' scene plain white', full, 3); R.scene.overrideMaterial = null;
+    // every surface timed: one query for each run of draws with one material
+    for (let rep = 0; rep < 2; rep++) { const L = [], o0 = r.renderBufferDirect; let lm = null, seg = null; const end = () => { if (seg) { gl.endQuery(X.TIME_ELAPSED_EXT); L.push(seg); seg = null; } };
+      r.setRenderTarget(sc); r.renderBufferDirect = function (cam, s, g, m, o, gr) { const n = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0; let t = Math.min(n, g.drawRange.count) / 3; if (gr) t = gr.count / 3; if (o.isInstancedMesh) t *= o.count; else if (g.isInstancedBufferGeometry && g.instanceCount !== Infinity) t *= g.instanceCount; if (m !== lm) { end(); const q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); seg = { q, k: nm(o, m), d: 0, t: 0 }; lm = m; } seg.d++; seg.t += t; return o0.apply(this, arguments); };
+      try { r.render(R.scene, R.camera); } catch (e) { out.err.push('mats ' + e.message); } end(); r.renderBufferDirect = o0; gl.flush(); await W(900); const M = new Map(); for (const s of L) { let i = 0; while (!gl.getQueryParameter(s.q, gl.QUERY_RESULT_AVAILABLE) && i++ < 100) await W(5); const ms = gl.getQueryParameter(s.q, gl.QUERY_RESULT) / 1e6, e = M.get(s.k) || [0, 0, 0]; e[0] += ms; e[1] += s.d; e[2] += s.t; M.set(s.k, e); gl.deleteQuery(s.q); }
+      if (rep) { out.mats[k] = [...M].sort((a, b) => b[1][0] - a[1][0]).slice(0, 28).map(e => e[1][0].toFixed(2) + 'ms d' + e[1][1] + ' t' + Math.round(e[1][2] / 1000) + 'k ' + e[0]); out.mats[k].unshift('total ' + [...M].reduce((a, e) => a + e[1][0], 0).toFixed(1) + ' in ' + M.size + ' materials, ' + L.length + ' runs'); } }
+    R.OCC.on = false; r.shadowMap.autoUpdate = true; r.setRenderTarget(null); go(); await W(1000); }
+  // driving along the pass and an Eastreach road with automatic sharpness, as in play
+  window.__nodyn = 0; out.drive = []; const RD = R.ONE.roads.filter(q => !q.tf && q.len > 2500).sort((a, b) => Math.hypot(a.pts[0].x - 32500, a.pts[0].z - 1500) - Math.hypot(b.pts[0].x - 32500, b.pts[0].z - 1500))[0], ER = RD.pts.map((p, i) => [p.x, p.z, RD.Ls[i]]), WR = TL.map(p => [p[0], p[1], p[4]]);
+  for (const [n, P, s0] of [['wolf old part', WR, 200], ['wolf old part 2', WR, 2600], ['wolf new part', WR, 9800], ['wolf tilted', WR, 12600], ['eastreach', ER, 50]]) { if (P[P.length - 1][2] < s0 + 800) continue; R.dynSet(1, 4, 0); let s = s0, lt = 0, i = 0, go2 = true; const step = t => { if (!go2) return; raf(step); const dt = lt ? Math.min(.1, (t - lt) / 1000) : 0; lt = t; s += dt * 27; while (i < P.length - 2 && P[i + 1][2] < s) i++; const a = P[i], b = P[i + 1], u = Math.min(1, Math.max(0, (s - a[2]) / (b[2] - a[2] || 1))), x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u, h = Math.atan2(b[0] - a[0], b[1] - a[1]); PL.pos.set(x, z); PL.h += Math.atan2(Math.sin(h - PL.h), Math.cos(h - PL.h)) * Math.min(1, dt * 5); PL.vel.set(Math.sin(PL.h) * 27, Math.cos(PL.h) * 27); PL.y = R.groundAt(x, z) + .02; };
+    PL.placeAt(P[1][0], P[1][1], 0); raf(step); await meas(n, 'drive', 18, 20000); const I = R.dynInfo(); out.drive.push([n, out.rows.pop().slice(2), I.pr, I.fx]); go2 = false; window.__part = JSON.stringify(out); }
+  clearInterval(keep); window.requestAnimationFrame = raf; out.info = JSON.stringify(r.info.memory); window.__res = JSON.stringify(out);
+})();
